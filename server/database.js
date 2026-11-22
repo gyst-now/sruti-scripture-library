@@ -40,6 +40,24 @@ export async function lookupSources(works, reference, edition) {
   return rows;
 }
 
+export async function nextNarrativePassages(anchors) {
+  if (!anchors.length) return [];
+  const { rows } = await db().query(`
+    select e.id as edition, e.work, e.title, e.edition_label, e.source_path, e.reference_note,
+           p.position as passage_position, p.section_ref, p.verse_ref, p.verse_through,
+           p.kind, p.content, p.source_line
+    from unnest($1::text[], $2::int[], $3::text[]) as a(edition, position, section_ref)
+    join public.scripture_editions e on e.id = a.edition
+    join public.scripture_passages p on p.edition = a.edition and p.position = a.position + 1
+      and p.section_ref = a.section_ref and p.kind <> 'commentary'
+  `, [
+    anchors.map(row => row.edition),
+    anchors.map(row => row.passage_position),
+    anchors.map(row => row.section_ref),
+  ]);
+  return rows;
+}
+
 export function publicPassage({ content, ...source }) {
   if (source.work === 'bhagavata-purana') {
     const [canto, chapter] = source.section_ref.split('.');
