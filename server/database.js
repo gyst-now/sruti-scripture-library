@@ -29,6 +29,17 @@ export async function lookup(work, reference, edition) {
   return rows;
 }
 
+export async function lookupSources(works, reference, edition) {
+  const { rows } = await db().query(`
+    select p.*
+    from unnest($1::text[]) with ordinality as source(work, position)
+    cross join lateral public.scripture_lookup(source.work, $2, $3) p
+    order by (p.verse_ref is null), source.position, p.edition, p.passage_position
+    limit 101
+  `, [works, reference, edition]);
+  return rows;
+}
+
 export function publicPassage({ content, ...source }) {
   if (source.work === 'bhagavata-purana') {
     const [canto, chapter] = source.section_ref.split('.');

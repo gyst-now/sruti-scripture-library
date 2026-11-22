@@ -1,7 +1,8 @@
 import { db } from './database.js';
 import catalog from '../public/catalog.json' with { type: 'json' };
 
-const knownWorks = new Set(catalog.map(book => book.work));
+export const sourceWorkIds = catalog.map(book => book.work);
+const knownWorks = new Set(sourceWorkIds);
 
 export function sourceSelection(body) {
   const selected = body?.works === undefined

@@ -9,7 +9,7 @@
 3. Set `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY` if you want answer synthesis outside Vercel. Hosted deployments use Vercel AI Gateway with project OIDC by default. `SCRIPTURE_ANSWER_MODEL` can override the model for the configured provider.
 4. Start the site with `npx vercel dev`.
 
-The Sources panel controls which texts are searched for questions and quote or meaning lookups. The browser remembers any combination, including all or none. Exact reference lookup uses the text and edition chosen in the verse reader.
+The Sources panel controls which texts are searched for questions, quote or meaning lookups, and exact references. The browser remembers any combination, including all or none. An optional edition filter narrows exact reference matches within the selected sources.
 
 The verse reader keeps exact lookup through the reference RPC. Quote and description search first looks for the remembered wording in numbered passages, ignoring punctuation and case, then uses the existing verse vectors for similar meanings. It returns complete corpus rows with their references and adds no database tables or indexes. The question path embeds each question with the same pinned BGE model used to index the corpus and searches both complete verses and contextual windows. The answer cites retrieved sources, and the interface shows matching passages if answer generation is unavailable. The query model downloads on first use and is cached by the function instance. Set `SCRIPTURE_MODEL_CACHE` to a writable cache path when running outside Vercel.
 

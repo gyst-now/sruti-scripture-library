@@ -10,7 +10,6 @@ const questionForm = document.querySelector('#question-form');
 const verseSearch = document.querySelector('#verse-search-form');
 const verseQuery = document.querySelector('#verse-query');
 const readerModes = [...document.querySelectorAll('[data-reader-mode]')];
-const work = document.querySelector('#work');
 const edition = document.querySelector('#edition');
 const reference = document.querySelector('#reference');
 const question = document.querySelector('#question');
@@ -40,7 +39,6 @@ function restoreSources() {
 const selectedWorks = new Set(restoreSources());
 const sourceInputs = [];
 for (const book of catalog) {
-  work.add(new Option(book.title, book.work));
   const checkbox = node('input');
   checkbox.type = 'checkbox';
   checkbox.value = book.work;
@@ -63,8 +61,9 @@ function updateSources(save) {
   selectNone.disabled = none;
   sourceCount.textContent = none ? 'No texts selected' : all ? 'All texts selected' : selectedWorks.size + ' of ' + allWorks.length + ' selected';
   sourceHint.textContent = none
-    ? 'Select at least one text to ask a question or search by quote or meaning.'
-    : 'Choose the texts used for questions and quote or meaning searches.';
+    ? 'Select at least one text to ask a question or find a verse.'
+    : 'Choose the texts used for questions and verse searches.';
+  updateEditions();
 
   if (save) {
     try {
@@ -85,11 +84,17 @@ selectNone.addEventListener('click', () => {
 });
 updateSources(false);
 
-function canUseSources() {
-  if (selectedWorks.size) return true;
+function canUseSources(target) {
+  if (target ? selectedWorks.has(target) : selectedWorks.size) return true;
   sources.open = true;
   sources.scrollIntoView({ block: 'nearest' });
-  selectAll.focus();
+  if (target) {
+    const book = catalog.find(item => item.work === target);
+    if (book) sourceHint.textContent = 'Include ' + book.title + ' in Sources to open this reference.';
+    sourceInputs.find(input => input.value === target)?.focus();
+  } else {
+    selectAll.focus();
+  }
   return false;
 }
 
@@ -110,17 +115,14 @@ for (const button of readerModes) {
 }
 
 function updateEditions() {
-  const selected = catalog.find(book => book.work === work.value);
+  const previous = edition.value;
+  const selected = catalog.filter(book => selectedWorks.has(book.work));
+  const options = new Map(selected.flatMap(book => book.editions.map(item => [item.id, item.label])));
   edition.replaceChildren(new Option('All matching editions', ''));
-  for (const item of selected?.editions || []) edition.add(new Option(item.label, item.id));
-  reference.placeholder = selected?.example || '2.47';
+  for (const [id, label] of options) edition.add(new Option(label, id));
+  if (options.has(previous)) edition.value = previous;
+  reference.placeholder = selected.length === 1 ? selected[0].example || '2.47' : '2.47';
 }
-
-work.addEventListener('change', () => {
-  reference.value = '';
-  updateEditions();
-});
-updateEditions();
 
 if (!catalog.length) {
   reader.querySelector('button').disabled = true;
@@ -295,7 +297,7 @@ function renderLookup(data) {
   if (!data.rows.length) {
     const message = discovery
       ? 'Try a different phrase or broaden the search to all texts.'
-      : 'Check the numbering or select another edition. Some editions only have section or canto numbers.';
+      : 'Check the reference, selected sources, or edition. Some editions use section or canto numbers.';
     results.append(node('p', message));
     return;
   }
@@ -340,12 +342,21 @@ async function run(form, url, options, loading, render) {
   }
 }
 
+function readReference(target) {
+  if (!canUseSources(target)) return;
+  const query = new URLSearchParams({ reference: reference.value.trim() });
+  if (edition.value) query.set('edition', edition.value);
+  if (target) query.set('work', target);
+  history.replaceState(null, '', '?' + query + '#reader');
+
+  const scope = sourcePayload();
+  if (!target && scope) query.set('works', scope.join(','));
+  run(reader, '/api/lookup?' + query, {}, 'Finding the passage…', renderLookup);
+}
+
 reader.addEventListener('submit', event => {
   event.preventDefault();
-  const query = new URLSearchParams({ work: work.value, reference: reference.value.trim() });
-  if (edition.value) query.set('edition', edition.value);
-  history.replaceState(null, '', '?' + query + '#reader');
-  run(reader, '/api/lookup?' + query, {}, 'Finding the passage…', renderLookup);
+  readReference();
 });
 
 verseSearch.addEventListener('submit', event => {
@@ -376,18 +387,17 @@ document.querySelectorAll('[data-question]').forEach(button => button.addEventLi
   question.focus();
 }));
 document.querySelector('[data-reference]').addEventListener('click', event => {
+  event.preventDefault();
   setReaderMode('reference');
-  work.value = 'bhagavad-gita';
-  updateEditions();
+  edition.value = '';
   reference.value = event.currentTarget.dataset.reference;
-  reader.requestSubmit();
+  readReference('bhagavad-gita');
 });
 
 const params = new URLSearchParams(location.search);
-if (catalog.some(book => book.work === params.get('work')) && params.get('reference')) {
-  work.value = params.get('work');
-  updateEditions();
+const linkedWork = params.get('work');
+if (params.get('reference') && (!linkedWork || allWorks.includes(linkedWork))) {
   reference.value = params.get('reference');
   if ([...edition.options].some(option => option.value === params.get('edition'))) edition.value = params.get('edition');
-  reader.requestSubmit();
+  readReference(linkedWork);
 }

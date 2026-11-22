@@ -30,7 +30,7 @@
   <div class="inscription"><span aria-hidden="true">✦</span><span lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।</span><a href="#reader" data-reference="2.47">Bhagavad Gītā 2.47 ↗</a></div>
   <details class="panel source-panel" id="sources">
     <summary>Sources <span id="source-count" aria-live="polite"></span></summary>
-    <p id="source-hint">Choose the texts used for questions and quote or meaning searches.</p>
+    <p id="source-hint">Choose the texts used for questions and verse searches.</p>
     <div class="source-actions">
       <button class="context-toggle" id="select-all-sources" type="button">Select all</button>
       <button class="context-toggle" id="select-no-sources" type="button">Select none</button>
@@ -56,9 +56,7 @@
         <button type="button" aria-pressed="false" aria-controls="verse-search-form" data-reader-mode="search">By quote or meaning</button>
       </div>
       <form id="reader-form">
-        <label for="work">Text</label>
-        <select id="work" name="work"></select>
-        <div class="pair"><div><label for="reference">Reference</label><input id="reference" name="reference" autocomplete="off" required maxlength="44" placeholder="2.47"></div><div><label for="edition">Edition</label><select name="edition" id="edition"></select></div></div>
+        <div class="pair"><div><label for="reference">Reference</label><input id="reference" name="reference" autocomplete="off" required maxlength="44" placeholder="2.47"></div><div><label for="edition">Edition (optional)</label><select name="edition" id="edition"></select></div></div>
         <button class="button secondary" type="submit">Read passage <span aria-hidden="true">→</span></button>
       </form>
       <form id="verse-search-form" hidden>
