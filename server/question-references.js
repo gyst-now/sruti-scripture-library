@@ -49,10 +49,12 @@ export function questionReferences(question, scope) {
     .filter((mention, index, all) => !all.slice(0, index).some(earlier => earlier.end > mention.start));
   const works = [...new Set(mentions.map(({ work }) => work))];
   const selected = scope ? [...scope.works, ...scope.upanishads] : [];
-  const onlyWork = works.length === 1 ? works[0] : (!works.length && selected.length === 1 ? selected[0] : null);
+  const onlyWork = works.length === 1 ? works[0] : null;
   const references = new Map();
   const labeled = [...plain.matchAll(qualified)];
-  let needsSource = false;
+  const standalone = plain.match(new RegExp('^\\s*(' + number + ')\\s*[?!.]?\\s*$'))?.[1];
+  const referenceLead = /^(?:\s*|(?:what does|explain|read|quote|look up|find|in)\s+(?:the\s+)?)$/;
+  const unqualified = labeled.find(match => referenceLead.test(plain.slice(0, match.index)));
 
   function add(work, reference) {
     const ref = normalizedReference(reference);
@@ -61,10 +63,12 @@ export function questionReferences(question, scope) {
 
   function addFollowing(work, reference, after) {
     add(work, reference);
-    const next = after.match(nextReference)?.[1];
-    if (next && (!/^\d{4,}$/.test(next) || /[-–—]/.test(after.trim()[0]))) {
+    for (let match = after.match(nextReference); match; match = after.match(nextReference)) {
+      const next = match[1];
+      if (/^\d{4,}$/.test(next) && !/[-–—]/.test(after.trim()[0])) break;
       const prefix = normalizedReference(reference).split('.').slice(0, -1);
       add(work, /^[0-9]+$/.test(next) ? [...prefix, next].join('.') : next);
+      after = after.slice(match[0].length);
     }
   }
 
@@ -83,19 +87,25 @@ export function questionReferences(question, scope) {
   }
   if (onlyWork) {
     for (const match of labeled) add(onlyWork, match[3] ?? match[1] + '.' + match[2]);
-    for (const match of plain.matchAll(dotted)) {
-      const before = plain.slice(0, match.index);
-      const after = plain.slice(match.index + match[0].length);
-      const beforeName = mentions.some(mention => mention.start >= match.index + match[0].length &&
-        /^[\s,)]*(?:in|of|from)\s+(?:the\s+)?$/.test(plain.slice(match.index + match[0].length, mention.start)));
-      if (beforeName || (/^(?:\s*|what does\s+|explain\s+|in\s+)$/i.test(before) &&
-          /^\s*(?:[?,.]|$|say\b|mean\b|teach\b)/.test(after))) {
-        add(onlyWork, match[0]);
-      }
-    }
-  } else if (!works.length && (labeled.length || /^[\s\d.:]+$/.test(plain))) {
-    needsSource = true;
   }
+  const numbered = [...plain.matchAll(dotted)];
+  for (const match of numbered) {
+    const end = match.index + match[0].length;
+    const beforeName = mentions.find(mention => mention.start >= end &&
+      /^[\s,)]*(?:in|of|from)\s+(?:the\s+)?$/.test(plain.slice(end, mention.start)));
+    const afterName = mentions.findLast(mention => mention.end <= match.index);
+    const between = afterName ? plain.slice(afterName.end, match.index) : '';
+    const linkedToWork = between.length <= 80 && /\b(?:in|at)\s+$/.test(between) &&
+      !/\b(?:published|printed|dated|time|page|edition)\b/.test(between);
+    const named = beforeName ?? (linkedToWork ? afterName : null);
+    if (named) addFollowing(named.work, match[0], plain.slice(end));
+  }
+
+  const bare = numbered.find(match => referenceLead.test(plain.slice(0, match.index)) &&
+    /^\s*(?:[?,.]|$|say\b|mean\b|teach\b)/.test(plain.slice(match.index + match[0].length)));
+  const implicit = unqualified ? unqualified[3] ?? unqualified[1] + '.' + unqualified[2] : standalone ?? bare?.[0];
+  if (!works.length && selected.length === 1 && implicit) add(selected[0], implicit);
+  const needsSource = !works.length && selected.length !== 1 && Boolean(implicit);
 
   const retrievalWork = works.length === 1 ? works[0] : null;
   return {
