@@ -1,0 +1,83 @@
+import { publicPassage } from './database.js';
+import catalog from '../public/catalog.json' with { type: 'json' };
+
+const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+const titles = new Map(catalog.map(({ work, title }) => [work, title]));
+const internalId = String.raw`\be\d+x\d+\b`;
+const numberedLabel = String.raw`\b(?:sources?|spans?|evidence|passages?)(?:[\s_-]+(?:ids?|numbers?|no\.?))?[\s_:#-]*\d+`;
+const internalLabel = new RegExp(internalId + '|' + numberedLabel + String.raw`|[\[【〔]\s*\d+(?:\s*[,–-]\s*\d+)*\s*[\]】〕]`, 'i');
+const labelGroup = new RegExp(
+  String.raw`\s*\(\s*(?:` + internalId + '|' + numberedLabel + String.raw`)[\d\s_,.:;#x–-]*(?:(?:sources?|spans?|evidence|passages?|ids?|numbers?)\b[\d\s_,.:;#x–-]*|e\d+x\d+\b[\s,;]*)*\)`,
+  'gi',
+);
+
+export function citationFreeText(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(labelGroup, '').trim();
+  return internalLabel.test(text.normalize('NFKC')) ? '' : text;
+}
+
+export function comparisonRequested(question, namedWorks) {
+  return namedWorks.length > 1 ||
+    /^(?:please\s+)?(?:compare|contrast)\b|\b(?:differences?|similarities?)\s+between\b|\b(?:compare with|differ from|have in common)\b|\bhow\s+(?:do|does|did|are|were)\b[^?]*\b(?:compare|differ|similar|different)\b/i.test(question);
+}
+
+export function answerEvidence(passages) {
+  const evidence = new Map();
+  const sources = passages.map((row, index) => ({
+    work: row.title,
+    reference: row.verse_ref || row.section_ref,
+    translation: row.edition_label,
+    quotable: row.work !== 'bhagavata-purana',
+    spans: [...segmenter.segment(row.content.slice(0, 1600).replace(/\s+/gu, ' ').trim())]
+      .map(({ segment }, offset) => {
+        const span = { id: 'e' + (index + 1) + 'x' + (offset + 1), text: segment.trim() };
+        evidence.set(span.id, { text: span.text, index });
+        return span;
+      }),
+  }));
+  return { sources, evidence };
+}
+
+function workKey(row) {
+  return row.work === 'upanishads' ? row.section_ref.split('.')[0] : row.work;
+}
+
+function comparisonText(items, passages) {
+  const indexes = [...new Set(items.map(item => item.index))];
+  if (indexes.length > 2 || items.length > 3 || indexes.some(index => !publicPassage(passages[index]).content)) return '';
+  const first = passages[indexes[0]];
+  if (indexes.some(index => workKey(passages[index]) !== workKey(first) || passages[index].edition !== first.edition)) return '';
+  const title = titles.get(workKey(first)) ?? first.title;
+  const quotes = items.map(({ text }) => text
+    .replace(/\s*\[\d+\]\s*/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim());
+  if (quotes.some(quote => !quote) || quotes.join(' ').length > 850) return '';
+  const text = title + '\n' + quotes.map(quote => '“' + quote + '”').join(' ');
+  return citationFreeText(text);
+}
+
+export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups }) {
+  if (!Array.isArray(paragraphs) || !paragraphs.length || paragraphs.length > 4) return null;
+  const checked = [];
+  for (const paragraph of paragraphs) {
+    if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return null;
+    const items = [...new Set(paragraph.evidence)].map(id => evidence.get(id));
+    if (items.some(item => !item)) return null;
+    const text = comparison ? comparisonText(items, passages) : citationFreeText(paragraph.text);
+    if (!text) return null;
+    checked.push({ text, sources: [...new Set(items.map(item => item.index))] });
+  }
+  const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
+  const citedPassages = used.map(index => passages[index]);
+  if (comparison && (checked.length < 2 || citedPassages.length < 2 ||
+    checked.some((paragraph, index) => !paragraph.sources.some(source =>
+      !checked.some((other, otherIndex) => otherIndex !== index && other.sources.includes(source)))) ||
+    namedWorks.some(work => !citedPassages.some(row => workKey(row) === work)))) return null;
+  const citedKeys = new Set(citedPassages.map(row => row.edition + '/' + row.passage_position));
+  if (exactGroups.some(rows => !rows.some(row => citedKeys.has(row.edition + '/' + row.passage_position)))) return null;
+  return {
+    answer: checked.map(({ text, sources }) => text + ' ' +
+      sources.map(index => '[' + (used.indexOf(index) + 1) + ']').join(' ')).join('\n\n'),
+    citations: citedPassages.map(publicPassage),
+  };
+}

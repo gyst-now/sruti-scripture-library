@@ -111,6 +111,7 @@ export function questionReferences(question, scope) {
   return {
     references: [...references.values()],
     needsSource,
+    namedWorks: works,
     work: retrievalWork?.endsWith('-upanishad') && retrievalWork !== 'mandukya-upanishad'
       ? 'upanishads' : retrievalWork,
   };
