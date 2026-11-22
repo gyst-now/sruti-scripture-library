@@ -8,7 +8,6 @@ const catalog = await fetch('/catalog.json').then(response => {
 const reader = document.querySelector('#reader-form');
 const questionForm = document.querySelector('#question-form');
 const verseSearch = document.querySelector('#verse-search-form');
-const searchWork = document.querySelector('#search-work');
 const verseQuery = document.querySelector('#verse-query');
 const readerModes = [...document.querySelectorAll('[data-reader-mode]')];
 const work = document.querySelector('#work');
@@ -19,9 +18,83 @@ const results = document.querySelector('#results');
 const resultWrap = document.querySelector('#result-wrap');
 let activeRequest;
 
+const sources = document.querySelector('#sources');
+const sourceList = document.querySelector('#source-list');
+const sourceCount = document.querySelector('#source-count');
+const sourceHint = document.querySelector('#source-hint');
+const selectAll = document.querySelector('#select-all-sources');
+const selectNone = document.querySelector('#select-no-sources');
+const storageKey = 'sruti-source-texts';
+const allWorks = catalog.map(book => book.work);
+
+function restoreSources() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) return allWorks.filter(work => saved.includes(work));
+  } catch {
+    // Continue with the default when browser storage is unavailable.
+  }
+  return allWorks;
+}
+
+const selectedWorks = new Set(restoreSources());
+const sourceInputs = [];
 for (const book of catalog) {
   work.add(new Option(book.title, book.work));
-  searchWork.add(new Option(book.title, book.work));
+  const checkbox = node('input');
+  checkbox.type = 'checkbox';
+  checkbox.value = book.work;
+  const label = node('label');
+  label.append(checkbox, node('span', book.title));
+  sourceList.append(label);
+  sourceInputs.push(checkbox);
+  checkbox.addEventListener('change', () => {
+    if (checkbox.checked) selectedWorks.add(checkbox.value);
+    else selectedWorks.delete(checkbox.value);
+    updateSources(true);
+  });
+}
+
+function updateSources(save) {
+  const all = selectedWorks.size === allWorks.length;
+  const none = selectedWorks.size === 0;
+  for (const checkbox of sourceInputs) checkbox.checked = selectedWorks.has(checkbox.value);
+  selectAll.disabled = all;
+  selectNone.disabled = none;
+  sourceCount.textContent = none ? 'No texts selected' : all ? 'All texts selected' : selectedWorks.size + ' of ' + allWorks.length + ' selected';
+  sourceHint.textContent = none
+    ? 'Select at least one text to ask a question or search by quote or meaning.'
+    : 'Choose the texts used for questions and quote or meaning searches.';
+
+  if (save) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(all ? null : [...selectedWorks]));
+    } catch {
+      // The current selection remains usable without browser storage.
+    }
+  }
+}
+
+selectAll.addEventListener('click', () => {
+  for (const work of allWorks) selectedWorks.add(work);
+  updateSources(true);
+});
+selectNone.addEventListener('click', () => {
+  selectedWorks.clear();
+  updateSources(true);
+});
+updateSources(false);
+
+function canUseSources() {
+  if (selectedWorks.size) return true;
+  sources.open = true;
+  sources.scrollIntoView({ block: 'nearest' });
+  selectAll.focus();
+  return false;
+}
+
+function sourcePayload() {
+  return selectedWorks.size === allWorks.length ? null : [...selectedWorks];
 }
 
 function setReaderMode(mode) {
@@ -207,6 +280,7 @@ function renderAnswer(data) {
   }
   paragraph.append(data.answer.slice(last));
   results.append(paragraph);
+  if (data.model) results.append(node('p', 'Answer model ' + data.model, 'source-meta'));
   if (data.citations.length) {
     const citations = node('div', null, 'citations');
     data.citations.forEach((row, index) => citations.append(renderPassage(row, index + 1, false)));
@@ -278,11 +352,12 @@ verseSearch.addEventListener('submit', event => {
   event.preventDefault();
   const query = verseQuery.value.trim();
   if (!query) return verseQuery.focus();
+  if (!canUseSources()) return;
   history.replaceState(null, '', location.pathname + '#reader');
   run(verseSearch, '/api/verse-search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, work: searchWork.value || null }),
+    body: JSON.stringify({ query, works: sourcePayload() }),
   }, 'Searching for verses…', renderLookup);
 });
 
@@ -290,8 +365,9 @@ questionForm.addEventListener('submit', event => {
   event.preventDefault();
   const prompt = question.value.trim();
   if (!prompt) return question.focus();
+  if (!canUseSources()) return;
   run(questionForm, '/api/ask', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: prompt, works: sourcePayload() }),
   }, 'Searching the library…', renderAnswer);
 });
 

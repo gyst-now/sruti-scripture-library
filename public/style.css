@@ -102,3 +102,13 @@ a.context-toggle{text-decoration:none;display:inline-block}
 .chapter-nav[hidden]{display:none}
 .chapter-previous{grid-column:1;justify-self:start}
 .chapter-next{grid-column:2;justify-self:end}
+
+.source-panel{margin-top:24px;padding:14px 20px}
+.source-panel summary{font-weight:700}
+.source-panel summary span{margin-left:8px;color:var(--muted);font-size:13px;font-weight:400}
+.source-panel p{margin:10px 0}
+.source-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.source-actions button:disabled{cursor:default}
+.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:6px 14px;border:0;padding:0;margin:0;min-width:0}
+.source-grid label{display:flex;align-items:flex-start;gap:8px;min-height:28px;cursor:pointer}
+.source-grid input{width:auto;flex:none;margin:4px 0 0;accent-color:var(--green)}

@@ -28,6 +28,15 @@
     <div class="hero-image" role="img" aria-label="Illustration of an antique Indian manuscript and an oil lamp"></div>
   </section>
   <div class="inscription"><span aria-hidden="true">✦</span><span lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।</span><a href="#reader" data-reference="2.47">Bhagavad Gītā 2.47 ↗</a></div>
+  <details class="panel source-panel" id="sources">
+    <summary>Sources <span id="source-count" aria-live="polite"></span></summary>
+    <p id="source-hint">Choose the texts used for questions and quote or meaning searches.</p>
+    <div class="source-actions">
+      <button class="context-toggle" id="select-all-sources" type="button">Select all</button>
+      <button class="context-toggle" id="select-no-sources" type="button">Select none</button>
+    </div>
+    <fieldset class="source-grid" id="source-list" aria-label="Source texts" aria-describedby="source-hint"></fieldset>
+  </details>
   <div class="workbench">
     <section class="panel" id="ask">
       <h2>Ask the scriptures</h2>
@@ -55,8 +64,6 @@
       <form id="verse-search-form" hidden>
         <label for="verse-query">Partial quote or description</label>
         <textarea id="verse-query" name="query" rows="2" required minlength="4" maxlength="300" placeholder="The body is like a chariot"></textarea>
-        <label for="search-work">Text (optional)</label>
-        <select id="search-work" name="work"><option value="">All texts</option></select>
         <button class="button secondary" type="submit">Search verses <span aria-hidden="true">→</span></button>
       </form>
     </section>
