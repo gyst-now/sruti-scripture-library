@@ -161,6 +161,15 @@ function decline(answer, mode) {
   return { answer, citations: [], mode };
 }
 
+function referencedVerse(question, groups) {
+  if (groups.length !== 1 ||
+      /\b(?:compar\w+|context|before|after|preceding|following|neighbor\w*|surrounding|elsewhere|other|next|parallel)\b/i.test(question)) return [];
+  const { reference, selected } = groups[0];
+  // Whole sections remain on the contextual path. Numbered verses stay in their own boundary.
+  return selected.filter(row => row.verse_ref &&
+    (row.verse_ref === reference.ref || row.verse_ref === reference.work + '.' + reference.ref || row.verse_through));
+}
+
 export default async function handler(req, res) {
   if (!allowed(req, res, 'POST')) return;
   res.setHeader('Cache-Control', 'no-store');
@@ -198,7 +207,8 @@ export default async function handler(req, res) {
       return res.json(decline('Select the corresponding source to ask about ' + labels + '.', 'reference-outside-selection'));
     }
     const exact = exactGroups.map(group => group.selected);
-    const passages = needsSource ? [] : await retrieve(question, scope, work, exact);
+    const verse = referencedVerse(question, exactGroups);
+    const passages = needsSource ? [] : verse.length ? verse.slice(0, 10) : await retrieve(question, scope, work, exact);
     try {
       return res.json(await answer(question, passages, exact, needsSource));
     } catch (error) {
