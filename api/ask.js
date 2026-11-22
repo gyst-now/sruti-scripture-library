@@ -4,6 +4,7 @@ import { comparisonAnchor } from '../server/comparison-anchor.js';
 import { allowed, lookup, nextNarrativePassages } from '../server/database.js';
 import { queryVector } from '../server/embedding.js';
 import { questionReferences } from '../server/question-references.js';
+import { directReferenceEvidence } from '../server/reference-evidence.js';
 import { includesPassage, matchVerses, matchWindows, sourceSelection } from '../server/sources.js';
 
 const insufficient = 'The selected passages do not provide enough evidence to answer that question.';
@@ -154,15 +155,6 @@ function decline(answer, mode) {
   return { answer, citations: [], mode };
 }
 
-function referencedVerse(question, groups) {
-  if (groups.length !== 1 ||
-      /\b(?:compar\w+|context|before|after|preceding|following|neighbor\w*|surrounding|elsewhere|other|next|parallel)\b/i.test(question)) return [];
-  const { reference, selected } = groups[0];
-  // Whole sections remain on the contextual path. Numbered verses stay in their own boundary.
-  return selected.filter(row => row.verse_ref &&
-    (row.verse_ref === reference.ref || row.verse_ref === reference.work + '.' + reference.ref || row.verse_through));
-}
-
 export default async function handler(req, res) {
   if (!allowed(req, res, 'POST')) return;
   res.setHeader('Cache-Control', 'no-store');
@@ -204,10 +196,10 @@ export default async function handler(req, res) {
     const preferredPassage = anchor && (await lookup(anchor.work, anchor.ref, null))
       .find(row => row.verse_ref === anchor.ref && row.content && includesPassage(scope, row));
     const exact = exactGroups.map(group => group.selected);
-    const verse = referencedVerse(question, exactGroups);
+    const direct = comparison ? [] : directReferenceEvidence(question, exactGroups);
     const seeds = preferredPassage ? [...exact, [preferredPassage]] : exact;
-    const passages = needsSource ? [] : verse.length && !comparison
-      ? verse.slice(0, 10)
+    const passages = needsSource ? [] : direct.length
+      ? direct
       : await retrieve(question, scope, work, seeds, namedWorks);
     try {
       return res.json(await answer(question, passages, {
