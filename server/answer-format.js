@@ -22,6 +22,14 @@ export function comparisonRequested(question, namedWorks) {
     /^(?:please\s+)?(?:compare|contrast)\b|\b(?:differences?|similarities?)\s+between\b|\b(?:compare with|differ from|have in common)\b|\bhow\s+(?:do|does|did|are|were)\b[^?]*\b(?:compare|differ|similar|different)\b/i.test(question);
 }
 
+function excerptSpans(row) {
+  const excerpt = row.content.slice(0, 1600).replace(/\s+/gu, ' ').trim();
+  const bilingual = row.verse_ref && excerpt.length <= 700 &&
+    /\p{Script=Devanagari}/u.test(excerpt) && /\n\s*\d+[.]\s*\p{Script=Latin}/u.test(row.content);
+  if (bilingual) return [excerpt];
+  return [...segmenter.segment(excerpt)].map(({ segment }) => segment.trim());
+}
+
 export function answerEvidence(passages) {
   const evidence = new Map();
   const sources = passages.map((row, index) => ({
@@ -29,9 +37,8 @@ export function answerEvidence(passages) {
     reference: row.verse_ref || row.section_ref,
     translation: row.edition_label,
     quotable: row.work !== 'bhagavata-purana',
-    spans: [...segmenter.segment(row.content.slice(0, 1600).replace(/\s+/gu, ' ').trim())]
-      .map(({ segment }, offset) => {
-        const span = { id: 'e' + (index + 1) + 'x' + (offset + 1), text: segment.trim() };
+    spans: excerptSpans(row).map((text, offset) => {
+        const span = { id: 'e' + (index + 1) + 'x' + (offset + 1), text };
         evidence.set(span.id, { text: span.text, index });
         return span;
       }),

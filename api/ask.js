@@ -10,14 +10,21 @@ const outOfScope = 'Śruti answers questions about Indian scriptures and closely
 const passageKey = row => row.edition + '/' + row.passage_position;
 
 async function retrieve(question, scope, work, exactGroups, namedWorks) {
-  const vector = await queryVector(question);
   const comparisonScopes = namedWorks.length > 1 && namedWorks.length <= 4
     ? namedWorks.map(name => sourceSelection({ works: [name] })) : [];
   const searches = comparisonScopes.length ? comparisonScopes : [scope];
-  const matches = await Promise.all(searches.map(selected => Promise.all([
-    matchVerses(vector, comparisonScopes.length ? 5 : 8, selected, work),
-    matchWindows(vector, comparisonScopes.length ? 4 : 6, selected, work),
-  ])));
+  const parts = comparisonScopes.length === 2 ? question.split(/\b(?:with|versus|vs\.?)\s+/i) : [];
+  const partWorks = parts.length === 2 ? parts.map(part => questionReferences(part, null).namedWorks) : [];
+  const separated = partWorks.length === 2 && partWorks.every((names, index) =>
+    names.length === 1 && names[0] === namedWorks[index]);
+  const commonVector = separated ? null : await queryVector(question);
+  const matches = await Promise.all(searches.map(async (selected, index) => {
+    const vector = commonVector ?? await queryVector(parts[index]);
+    return Promise.all([
+      matchVerses(vector, 8, selected, work),
+      matchWindows(vector, comparisonScopes.length ? 5 : 6, selected, work),
+    ]);
+  }));
 
   const chosen = new Map();
   function add(row, score) {
@@ -46,7 +53,7 @@ async function retrieve(question, scope, work, exactGroups, namedWorks) {
   const ranked = [...chosen.values()].sort((a, b) => b.score - a.score).map(item => item.row);
   if (comparisonScopes.length) {
     return [...new Map(comparisonScopes
-      .flatMap(selected => ranked.filter(row => includesPassage(selected, row)).slice(0, 7))
+      .flatMap(selected => ranked.filter(row => includesPassage(selected, row)).slice(0, 10))
       .map(row => [passageKey(row), row])).values()];
   }
   ranked.length = Math.min(ranked.length, 10);
