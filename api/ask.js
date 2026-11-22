@@ -1,5 +1,6 @@
 import { getVercelOidcToken } from '@vercel/oidc';
 import { answerEvidence, comparisonRequested, formatAnswer } from '../server/answer-format.js';
+import { comparisonAnchor } from '../server/comparison-anchor.js';
 import { allowed, lookup, nextNarrativePassages } from '../server/database.js';
 import { queryVector } from '../server/embedding.js';
 import { questionReferences } from '../server/question-references.js';
@@ -78,7 +79,7 @@ async function answer(question, passages, options) {
   const model = process.env.SCRIPTURE_ANSWER_MODEL || (direct ? 'gpt-4.1-mini' : 'openai/gpt-4.1-mini');
   const token = apiKey || await getVercelOidcToken();
   const url = direct ? 'https://api.openai.com/v1/chat/completions' : 'https://ai-gateway.vercel.sh/v1/chat/completions';
-  const { sources, evidence } = answerEvidence(passages);
+  const { sources, evidence } = answerEvidence(passages, options.preferredPassage);
   const result = await fetch(url, {
     method: 'POST',
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -198,12 +199,20 @@ export default async function handler(req, res) {
       const labels = excluded.map(group => group.reference.label).join(', ');
       return res.json(decline('Select the corresponding source to ask about ' + labels + '.', 'reference-outside-selection'));
     }
+    const comparison = comparisonRequested(question, namedWorks);
+    const anchor = comparison ? comparisonAnchor(question, namedWorks, references) : null;
+    const preferredPassage = anchor && (await lookup(anchor.work, anchor.ref, null))
+      .find(row => row.verse_ref === anchor.ref && row.content && includesPassage(scope, row));
     const exact = exactGroups.map(group => group.selected);
     const verse = referencedVerse(question, exactGroups);
-    const passages = needsSource ? [] : verse.length ? verse.slice(0, 10) : await retrieve(question, scope, work, exact, namedWorks);
+    const seeds = preferredPassage ? [...exact, [preferredPassage]] : exact;
+    const passages = needsSource ? [] : verse.length && !comparison
+      ? verse.slice(0, 10)
+      : await retrieve(question, scope, work, seeds, namedWorks);
     try {
-      const comparison = comparisonRequested(question, namedWorks);
-      return res.json(await answer(question, passages, { comparison, namedWorks, exactGroups: exact, needsSource }));
+      return res.json(await answer(question, passages, {
+        comparison, namedWorks, exactGroups: exact, preferredPassage, needsSource,
+      }));
     } catch (error) {
       console.error('Answer synthesis:', error.message);
       return res.json(decline('Scripture answers are temporarily unavailable. Try again in a moment.', 'answer-unavailable'));

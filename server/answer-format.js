@@ -30,13 +30,14 @@ function excerptSpans(row) {
   return [...segmenter.segment(excerpt)].map(({ segment }) => segment.trim());
 }
 
-export function answerEvidence(passages) {
+export function answerEvidence(passages, preferredPassage) {
   const evidence = new Map();
   const sources = passages.map((row, index) => ({
     work: titles.get(workKey(row)) ?? row.title,
     reference: row.verse_ref || row.section_ref,
     translation: row.edition_label,
     quotable: row.work !== 'bhagavata-purana',
+    ...(row === preferredPassage ? { directTopicMatch: true } : {}),
     spans: excerptSpans(row).map((text, offset) => {
         const span = { id: 'e' + (index + 1) + 'x' + (offset + 1), text };
         evidence.set(span.id, { text: span.text, index });
@@ -64,7 +65,7 @@ function comparisonBlock(items, passages) {
   return clean ? { text: clean, sources: indexes } : null;
 }
 
-function comparisonBlocks(paragraphs, evidence, passages, namedWorks) {
+function comparisonBlocks(paragraphs, evidence, passages, namedWorks, preferredPassage) {
   const groups = new Map();
   for (const paragraph of paragraphs) {
     if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return [];
@@ -85,12 +86,17 @@ function comparisonBlocks(paragraphs, evidence, passages, namedWorks) {
       groups.set(key, group);
     }
   }
+  // Use the verified verse for a curated topic when both sides have usable evidence.
+  if (preferredPassage && namedWorks.length > 1 && groups.has(workKey(preferredPassage))) {
+    const index = passages.indexOf(preferredPassage);
+    if (index >= 0) groups.set(workKey(preferredPassage), [{ index, text: preferredPassage.content.replace(/\s+/g, ' ').trim() }]);
+  }
   return [...groups.values()].map(items => comparisonBlock(items, passages)).filter(Boolean);
 }
 
-export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups }) {
+export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups, preferredPassage }) {
   if (!Array.isArray(paragraphs) || !paragraphs.length || paragraphs.length > 4) return null;
-  const checked = comparison ? comparisonBlocks(paragraphs, evidence, passages, namedWorks) : [];
+  const checked = comparison ? comparisonBlocks(paragraphs, evidence, passages, namedWorks, preferredPassage) : [];
   for (const paragraph of comparison ? [] : paragraphs) {
     if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return null;
     const items = [...new Set(paragraph.evidence)].map(id => evidence.get(id));

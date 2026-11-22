@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answerEvidence, citationFreeText, comparisonRequested, formatAnswer } from '../server/answer-format.js';
+import { comparisonAnchor } from '../server/comparison-anchor.js';
 
 const passages = [
   { work: 'upanishads', edition: 'first', title: 'Upanishads', passage_position: 1,
@@ -44,4 +45,32 @@ test('a single verse’s simile stays on the ordinary answer path', () => {
   assert.equal(comparisonRequested('What comparison does Krishna use for changing bodies?', ['bhagavad-gita']), false);
   assert.equal(comparisonRequested('How do the two verses differ?', ['bhagavad-gita']), true);
   assert.equal(comparisonRequested('What do the two birds do?', options.namedWorks), true);
+});
+
+test('a fruits-of-action comparison uses verified Gītā 2.47 and preserves the other side', () => {
+  const gita = 'bhagavad-gita';
+  const yoga = 'yoga-sutras';
+  const namedWorks = [gita, yoga];
+  const query = 'Compare the Gītā’s advice about attachment to the results of action with practice in the Yoga Sūtras.';
+  assert.deepEqual(comparisonAnchor(query, namedWorks, []), { work: gita, ref: '2.47' });
+  assert.equal(comparisonAnchor(query, namedWorks, [{ work: gita, ref: '2.48' }]), null);
+  assert.equal(comparisonAnchor(query, [gita], []), null);
+  assert.equal(comparisonAnchor('Compare the Gītā and Yoga Sūtras on concentration.', namedWorks, []), null);
+
+  const makeRow = (work, ref, content) => ({ work, edition: work, verse_ref: ref,
+    section_ref: ref.split('.')[0], passage_position: Number(ref.split('.')[1]), content });
+  const preferredPassage = makeRow(gita, '2.47', 'Thy business is with the action only, never with its fruits; so let not the fruit of action be thy motive, nor be thou to inaction attached.');
+  const rows = [
+    makeRow(gita, '5.11', 'Yogis perform action for purification.'), preferredPassage,
+    makeRow(yoga, '1.12', 'Their control is by practice and non-attachment.'),
+  ];
+  const { sources, evidence } = answerEvidence(rows, preferredPassage);
+  assert.equal(sources[1].directTopicMatch, true);
+  const response = formatAnswer([{ evidence: ['e1x1'] }, { evidence: ['e3x1'] }], evidence, rows,
+    { comparison: true, namedWorks, exactGroups: [], preferredPassage });
+  assert.deepEqual(response.citations.map(row => row.verse_ref), ['2.47', '1.12']);
+  assert.match(response.answer, /never with its fruits/);
+  assert.doesNotMatch(response.answer, /purification|e1x1/);
+  assert.equal(formatAnswer([{ evidence: ['e1x1'] }], evidence, rows,
+    { comparison: true, namedWorks, exactGroups: [], preferredPassage }), null);
 });
