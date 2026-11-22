@@ -6,6 +6,7 @@ import { queryVector } from '../server/embedding.js';
 import { questionReferences } from '../server/question-references.js';
 import { directReferenceEvidence } from '../server/reference-evidence.js';
 import { includesPassage, matchVerses, matchWindows, sourceSelection } from '../server/sources.js';
+import { topicEvidence } from '../server/topic-evidence.js';
 
 const insufficient = 'The selected passages do not provide enough evidence to answer that question.';
 const outOfScope = 'Śruti answers questions about Indian scriptures and closely related topics, including their philosophy, traditions, stories, and historical context.';
@@ -87,7 +88,7 @@ async function answer(question, passages, options) {
     body: JSON.stringify({
       model,
       messages: [
-        { role: 'system', content: instructions },
+        { role: 'system', content: options.focusInstructions ? instructions + '\n' + options.focusInstructions : instructions },
         { role: 'user', content: JSON.stringify({ question, comparisonRequested: options.comparison, sources }) },
       ],
       response_format: {
@@ -198,12 +199,15 @@ export default async function handler(req, res) {
     const exact = exactGroups.map(group => group.selected);
     const direct = comparison ? [] : directReferenceEvidence(question, exactGroups);
     const seeds = preferredPassage ? [...exact, [preferredPassage]] : exact;
+    const focus = needsSource || direct.length ? null
+      : await topicEvidence(question, { scope, namedWorks, references, comparison });
     const passages = needsSource ? [] : direct.length
       ? direct
-      : await retrieve(question, scope, work, seeds, namedWorks);
+      : focus?.rows ?? await retrieve(question, scope, work, seeds, namedWorks);
     try {
       return res.json(await answer(question, passages, {
         comparison, namedWorks, exactGroups: exact, preferredPassage, needsSource,
+        focusInstructions: focus?.instructions,
       }));
     } catch (error) {
       console.error('Answer synthesis:', error.message);

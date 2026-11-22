@@ -40,6 +40,19 @@ export async function lookupSources(works, reference, edition) {
   return rows;
 }
 
+export async function lookupPassages(edition, positions) {
+  const { rows } = await db().query(`
+    select e.id as edition, e.work, e.title, e.edition_label, e.source_path, e.reference_note,
+           p.position as passage_position, p.section_ref, p.verse_ref, p.verse_through,
+           p.kind, p.content, p.source_line
+    from public.scripture_passages p
+    join public.scripture_editions e on e.id = p.edition
+    where p.edition = $1 and p.position = any($2::int[]) and p.kind <> 'commentary'
+    order by p.position
+  `, [edition, positions]);
+  return rows;
+}
+
 export async function nextNarrativePassages(anchors) {
   if (!anchors.length) return [];
   const { rows } = await db().query(`
