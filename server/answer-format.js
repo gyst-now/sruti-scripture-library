@@ -25,7 +25,7 @@ export function comparisonRequested(question, namedWorks) {
 export function answerEvidence(passages) {
   const evidence = new Map();
   const sources = passages.map((row, index) => ({
-    work: row.title,
+    work: titles.get(workKey(row)) ?? row.title,
     reference: row.verse_ref || row.section_ref,
     translation: row.edition_label,
     quotable: row.work !== 'bhagavata-purana',
@@ -43,7 +43,7 @@ function workKey(row) {
   return row.work === 'upanishads' ? row.section_ref.split('.')[0] : row.work;
 }
 
-function comparisonText(items, passages) {
+function comparisonBlock(items, passages) {
   const indexes = [...new Set(items.map(item => item.index))];
   if (indexes.length > 2 || items.length > 3 || indexes.some(index => !publicPassage(passages[index]).content)) return '';
   const first = passages[indexes[0]];
@@ -53,20 +53,46 @@ function comparisonText(items, passages) {
     .replace(/\s*\[\d+\]\s*/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim());
   if (quotes.some(quote => !quote) || quotes.join(' ').length > 850) return '';
   const text = title + '\n' + quotes.map(quote => '“' + quote + '”').join(' ');
-  return citationFreeText(text);
+  const clean = citationFreeText(text);
+  return clean ? { text: clean, sources: indexes } : null;
+}
+
+function comparisonBlocks(paragraphs, evidence, passages, namedWorks) {
+  const groups = new Map();
+  for (const paragraph of paragraphs) {
+    if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return [];
+    for (const id of new Set(paragraph.evidence)) {
+      const item = evidence.get(id);
+      if (!item) return [];
+      const row = passages[item.index];
+      const work = workKey(row);
+      if (!publicPassage(row).content || (namedWorks.length > 1 && !namedWorks.includes(work))) continue;
+      // Group by source identity rather than letting a model-written paragraph assign attribution.
+      const key = namedWorks.length > 1 ? work : work + '/' + paragraph.evidence[0];
+      const group = groups.get(key) ?? [];
+      const first = group[0] && passages[group[0].index];
+      if (!first || (row.edition === first.edition && group.length < 3 &&
+        new Set([...group.map(item => item.index), item.index]).size <= 2)) {
+        if (!group.includes(item)) group.push(item);
+      }
+      groups.set(key, group);
+    }
+  }
+  return [...groups.values()].map(items => comparisonBlock(items, passages)).filter(Boolean);
 }
 
 export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups }) {
   if (!Array.isArray(paragraphs) || !paragraphs.length || paragraphs.length > 4) return null;
-  const checked = [];
-  for (const paragraph of paragraphs) {
+  const checked = comparison ? comparisonBlocks(paragraphs, evidence, passages, namedWorks) : [];
+  for (const paragraph of comparison ? [] : paragraphs) {
     if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return null;
     const items = [...new Set(paragraph.evidence)].map(id => evidence.get(id));
     if (items.some(item => !item)) return null;
-    const text = comparison ? comparisonText(items, passages) : citationFreeText(paragraph.text);
+    const text = citationFreeText(paragraph.text);
     if (!text) return null;
     checked.push({ text, sources: [...new Set(items.map(item => item.index))] });
   }
+  if (!checked.length) return null;
   const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
   const citedPassages = used.map(index => passages[index]);
   if (comparison && (checked.length < 2 || citedPassages.length < 2 ||

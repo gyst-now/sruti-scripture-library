@@ -109,7 +109,10 @@ async function answer(question, passages, options) {
   const { disposition, paragraphs } = JSON.parse(response);
   if (disposition === 'out_of_scope') return decline(outOfScope, 'out-of-scope');
   if (options.needsSource) return decline('Please name the scripture for that reference or select a single source.', 'reference-clarification');
-  if (disposition === 'insufficient') return decline(insufficient, 'insufficient');
+  if (disposition === 'insufficient') {
+    if (options.comparison) console.info('Comparison declined by answer model', { works: options.namedWorks.length, passages: passages.length });
+    return decline(insufficient, 'insufficient');
+  }
   if (!['answer', 'comparison'].includes(disposition) || !Array.isArray(paragraphs)) {
     throw new Error('Answer provider returned an invalid structure');
   }
@@ -118,7 +121,13 @@ async function answer(question, passages, options) {
     ...options,
     comparison: options.comparison || disposition === 'comparison',
   });
-  if (!formatted) return decline(insufficient, 'insufficient');
+  if (!formatted) {
+    if (options.comparison) console.info('Comparison declined by evidence validation', {
+      works: options.namedWorks.length, passages: passages.length,
+      selected: paragraphs.map(paragraph => paragraph.evidence?.length ?? 0),
+    });
+    return decline(insufficient, 'insufficient');
+  }
   return { ...formatted, mode: 'generated', model: payload.model || model };
 }
 
