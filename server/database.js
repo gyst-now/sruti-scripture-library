@@ -48,8 +48,9 @@ export async function nextNarrativePassages(anchors) {
            p.kind, p.content, p.source_line
     from unnest($1::text[], $2::int[], $3::text[]) as a(edition, position, section_ref)
     join public.scripture_editions e on e.id = a.edition
-    join public.scripture_passages p on p.edition = a.edition and p.position = a.position + 1
+    join public.scripture_passages p on p.edition = a.edition and p.position between a.position + 1 and a.position + 2
       and p.section_ref = a.section_ref and p.kind <> 'commentary'
+    order by a.edition, p.position
   `, [
     anchors.map(row => row.edition),
     anchors.map(row => row.passage_position),
