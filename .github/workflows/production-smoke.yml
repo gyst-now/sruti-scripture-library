@@ -1,0 +1,91 @@
+name: Production smoke check
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  statuses: read
+
+jobs:
+  smoke:
+    name: Check the deployed site
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Wait for Vercel to deploy this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import { setTimeout as sleep } from 'node:timers/promises';
+
+          const { GITHUB_API_URL, GITHUB_REPOSITORY, GITHUB_SHA, GH_TOKEN } = process.env;
+          const endpoint = GITHUB_API_URL + '/repos/' + GITHUB_REPOSITORY + '/commits/' + GITHUB_SHA + '/status';
+          const inspectorPrefix = 'https://vercel.com/gyst-now/sruti-scripture-library/';
+          const deadline = Date.now() + 10 * 60_000;
+
+          console.log('Waiting for Vercel to deploy ' + GITHUB_SHA);
+          while (true) {
+            const response = await fetch(endpoint, {
+              headers: {
+                Authorization: 'Bearer ' + GH_TOKEN,
+                Accept: 'application/vnd.github+json',
+              },
+              signal: AbortSignal.timeout(15_000),
+            });
+            if (!response.ok) throw new Error('GitHub commit status request returned HTTP ' + response.status);
+            const { statuses } = await response.json();
+            const status = statuses.find(entry => entry.context === 'Vercel');
+            if (status?.state === 'success' && status.target_url?.startsWith(inspectorPrefix)) {
+              console.log('Deployment ready: ' + status.target_url);
+              break;
+            }
+            if (status?.state === 'failure' || status?.state === 'error') {
+              throw new Error('Vercel deployment failed: ' + (status.description || status.state));
+            }
+            if (Date.now() >= deadline) throw new Error('Timed out waiting for the production deployment of ' + GITHUB_SHA);
+            await sleep(10_000);
+          }
+          JS
+
+      - name: Verify the live homepage and Bhagavad Gita 2.47
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { setTimeout as sleep } from 'node:timers/promises';
+
+          const home = new URL('https://sruti-scripture-library.vercel.app');
+          const lookup = new URL('/api/lookup', home);
+          lookup.search = new URLSearchParams({
+            work: 'bhagavad-gita',
+            reference: '2.47',
+            smoke: process.env.GITHUB_SHA,
+          });
+
+          async function check() {
+            const homepage = await fetch(home, { signal: AbortSignal.timeout(15_000) });
+            assert.equal(homepage.status, 200, 'Homepage HTTP status');
+            assert.match(await homepage.text(), /<title>Śruti\b/, 'Homepage title');
+            console.log('Homepage passed.');
+
+            const verse = await fetch(lookup, { signal: AbortSignal.timeout(15_000) });
+            assert.equal(verse.status, 200, 'Verse lookup HTTP status');
+            const { rows } = await verse.json();
+            assert.ok(rows.some(row => row.work === 'bhagavad-gita' &&
+              row.verse_ref === '2.47' && typeof row.content === 'string' && row.content.trim()),
+            'Expected Bhagavad Gita 2.47 with verse text');
+            console.log('Bhagavad Gita 2.47 passed.');
+          }
+
+          for (let attempt = 1; ; attempt++) {
+            try {
+              await check();
+              break;
+            } catch (error) {
+              if (attempt === 3) throw error;
+              console.log('Attempt ' + attempt + ' failed: ' + error.message);
+              await sleep(5_000);
+            }
+          }
+          JS
