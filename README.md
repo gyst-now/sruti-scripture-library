@@ -18,3 +18,5 @@ Run `python server/catalog.py` after rebuilding the staged corpus to refresh the
 ## Production deployments
 
 Pushes to `main` in `gyst-now/sruti-scripture-library` automatically deploy to the [Śruti production site](https://sruti-scripture-library.vercel.app) through the existing Vercel project.
+
+After a push, check the commit in [Vercel Deployments](https://vercel.com/gyst-now/sruti-scripture-library/deployments), then [open Bhagavad Gītā 2.47](https://sruti-scripture-library.vercel.app/?work=bhagavad-gita&reference=2.47#reader) to verify verse lookup.
