@@ -1,0 +1,396 @@
+[
+  {
+    "work": "bhagavad-gita",
+    "title": "Bhagavad Gītā",
+    "example": "2.47",
+    "editions": [
+      {
+        "id": "bhagavad-gita-besant-verse-numbered",
+        "label": "English translation by Annie Besant, fourth edition (1922)"
+      },
+      {
+        "id": "bhagavad-gita-arnold",
+        "label": "English verse translation by Edwin Arnold · Project Gutenberg #2388"
+      },
+      {
+        "id": "bhagavad-gita-telang",
+        "label": "English translation by Kashinath Trimbak Telang · Sacred Books of the East 8 (1882)"
+      }
+    ]
+  },
+  {
+    "work": "rigveda",
+    "title": "Rigveda",
+    "example": "10.129.1",
+    "editions": [
+      {
+        "id": "rigveda-griffith",
+        "label": "English translation by Ralph T. H. Griffith · second edition (1896–97)"
+      }
+    ]
+  },
+  {
+    "work": "samaveda",
+    "title": "Sāmaveda",
+    "example": "1.1.1.decade-1.1",
+    "editions": [
+      {
+        "id": "samaveda-griffith",
+        "label": "English translation by Ralph T. H. Griffith"
+      }
+    ]
+  },
+  {
+    "work": "atharvaveda",
+    "title": "Atharvaveda",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "atharvaveda-griffith",
+        "label": "English translation by Ralph T. H. Griffith (1895–96)"
+      }
+    ]
+  },
+  {
+    "work": "bhagavata-purana",
+    "title": "Srimad Bhagavatam (Bhagavata Purana)",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "bhagavata-purana-anand-aadhar",
+        "label": "English translation by Anand Aadhar · https://bhagavata.org/"
+      }
+    ]
+  },
+  {
+    "work": "black-yajurveda",
+    "title": "The Veda of the Black Yajus School",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "black-yajurveda-keith",
+        "label": "Taittiriya Samhita. English translation by Arthur Berriedale Keith (1914)"
+      }
+    ]
+  },
+  {
+    "work": "brahma-sutras",
+    "title": "Brahma Sūtras",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "brahma-sutras-ramanuja-thibaut",
+        "label": "English translation by George Thibaut · Sacred Books of the East 48 (1904) · Project Gutenberg #7297"
+      },
+      {
+        "id": "brahma-sutras-shankara-thibaut-part-1",
+        "label": "English translation by George Thibaut · Sacred Books of the East 34 (1890)"
+      },
+      {
+        "id": "brahma-sutras-shankara-thibaut-part-2",
+        "label": "English translation by George Thibaut · Sacred Books of the East 38 (1896)"
+      }
+    ]
+  },
+  {
+    "work": "devi-mahatmya",
+    "title": "Devi Mahatmya · Markandeya Purana, Cantos 81–93",
+    "example": "81",
+    "editions": [
+      {
+        "id": "devi-mahatmya-pargiter",
+        "label": "English translation by F. Eden Pargiter (1904)"
+      }
+    ]
+  },
+  {
+    "work": "mahabharata",
+    "title": "Mahābhārata",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "book-01-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 1"
+      },
+      {
+        "id": "book-02-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 2"
+      },
+      {
+        "id": "book-03-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 3"
+      },
+      {
+        "id": "book-04-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 4"
+      },
+      {
+        "id": "book-05-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 5"
+      },
+      {
+        "id": "book-06-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 6"
+      },
+      {
+        "id": "book-07-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 7"
+      },
+      {
+        "id": "book-08-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 8"
+      },
+      {
+        "id": "book-09-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 9"
+      },
+      {
+        "id": "book-10-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 10"
+      },
+      {
+        "id": "book-11-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 11"
+      },
+      {
+        "id": "book-12-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 12"
+      },
+      {
+        "id": "book-13-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 13"
+      },
+      {
+        "id": "book-14-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 14"
+      },
+      {
+        "id": "book-15-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 15"
+      },
+      {
+        "id": "book-16-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 16"
+      },
+      {
+        "id": "book-17-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 17"
+      },
+      {
+        "id": "book-18-ganguli",
+        "label": "Kisari Mohan Ganguli (1883–96) · Book 18"
+      }
+    ]
+  },
+  {
+    "work": "mandukya-karika",
+    "title": "Mandukya Upanishad with Gaudapada’s Karika and Shankara’s Bhashya",
+    "example": "1",
+    "editions": [
+      {
+        "id": "mandukya-karika-dvivedi",
+        "label": "English translation by Manilal N. Dvivedi (1894)"
+      }
+    ]
+  },
+  {
+    "work": "mandukya-upanishad",
+    "title": "Māṇḍūkya Upaniṣad",
+    "example": "1",
+    "editions": [
+      {
+        "id": "mandukya-upanishad-hume",
+        "label": "English translation by Robert Ernest Hume (1921), The Thirteen Principal Upanishads, pp. 391–393"
+      }
+    ]
+  },
+  {
+    "work": "shatapatha-brahmana",
+    "title": "The Shatapatha Brahmana · Part 1",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "shatapatha-brahmana-eggeling-part-1",
+        "label": "English translation by Julius Eggeling · Sacred Books of the East 12"
+      },
+      {
+        "id": "shatapatha-brahmana-eggeling-part-2",
+        "label": "English translation by Julius Eggeling · Sacred Books of the East 26"
+      },
+      {
+        "id": "shatapatha-brahmana-eggeling-part-3",
+        "label": "English translation by Julius Eggeling · Sacred Books of the East 41"
+      },
+      {
+        "id": "shatapatha-brahmana-eggeling-part-4",
+        "label": "English translation by Julius Eggeling · Sacred Books of the East 43"
+      },
+      {
+        "id": "shatapatha-brahmana-eggeling-part-5",
+        "label": "English translation by Julius Eggeling · Sacred Books of the East 44"
+      }
+    ]
+  },
+  {
+    "work": "brihadaranyaka-upanishad",
+    "title": "Brihadaranyaka Upanishad",
+    "example": "6.4.1",
+    "editions": [
+      {
+        "id": "brihadaranyaka-upanishad-6-4-hume",
+        "label": "English translation by Robert Ernest Hume (1921)"
+      },
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "chandogya-upanishad",
+    "title": "Chandogya Upanishad",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-1",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 1 (1879)"
+      }
+    ]
+  },
+  {
+    "work": "isha-upanishad",
+    "title": "Isha Upanishad",
+    "example": "1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-1",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 1 (1879)"
+      }
+    ]
+  },
+  {
+    "work": "katha-upanishad",
+    "title": "Katha Upanishad",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "kaushitaki-upanishad",
+    "title": "Kaushitaki Upanishad",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-1",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 1 (1879)"
+      }
+    ]
+  },
+  {
+    "work": "kena-upanishad",
+    "title": "Kena Upanishad",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-1",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 1 (1879)"
+      }
+    ]
+  },
+  {
+    "work": "maitri-upanishad",
+    "title": "Maitri Upanishad",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "mundaka-upanishad",
+    "title": "Mundaka Upanishad",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "prashna-upanishad",
+    "title": "Prashna Upanishad",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "shvetashvatara-upanishad",
+    "title": "Shvetashvatara Upanishad",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "taittiriya-upanishad",
+    "title": "Taittiriya Upanishad",
+    "example": "1.1.1",
+    "editions": [
+      {
+        "id": "upanishads-muller-part-2",
+        "label": "English translation by F. Max Müller · Sacred Books of the East 15 (1884)"
+      }
+    ]
+  },
+  {
+    "work": "valmiki-ramayana",
+    "title": "Vālmīki Rāmāyaṇa",
+    "example": "1.1",
+    "editions": [
+      {
+        "id": "valmiki-ramayana-griffith",
+        "label": "English verse translation by Ralph T. H. Griffith · Project Gutenberg #24869"
+      },
+      {
+        "id": "valmiki-ramayana-uttara-kanda-dutt",
+        "label": "English prose translation by Manmatha Nath Dutt (1894) · Project Gutenberg #62496"
+      }
+    ]
+  },
+  {
+    "work": "white-yajurveda",
+    "title": "The Texts of the White Yajurveda",
+    "example": "1",
+    "editions": [
+      {
+        "id": "white-yajurveda-griffith",
+        "label": "Vajasaneyi Samhita. English translation by Ralph T. H. Griffith (1899)"
+      }
+    ]
+  },
+  {
+    "work": "yoga-sutras",
+    "title": "Yoga Sūtras",
+    "example": "1.2",
+    "editions": [
+      {
+        "id": "yoga-sutras-vivekananda",
+        "label": "English translation and commentary by Swami Vivekananda, Raja-Yoga (1896)"
+      }
+    ]
+  }
+]

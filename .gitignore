@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+.env*
+work/
+__pycache__/
+/corpus/*
+!/corpus/README.md
+/outputs/

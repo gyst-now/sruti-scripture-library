@@ -1,0 +1,473 @@
+[
+  {
+    "id": "dharma",
+    "name": "Dharma",
+    "aliases": [
+      "duty",
+      "righteousness",
+      "svadharma"
+    ],
+    "description": "A family of ideas about duty, right conduct, and order. The Gita can use it for a person's own duty or for righteousness more broadly.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--3-35",
+      "bhagavad-gita-besant-verse-numbered--4-7"
+    ]
+  },
+  {
+    "id": "karma",
+    "name": "Karma",
+    "aliases": [
+      "karman",
+      "action"
+    ],
+    "description": "Action and its consequences. In the Gita, how and why a person acts matter to whether the action binds them.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--2-47",
+      "bhagavad-gita-besant-verse-numbered--3-9"
+    ]
+  },
+  {
+    "id": "karma-yoga",
+    "name": "Karma yoga",
+    "aliases": [
+      "yoga of action",
+      "karma-yoga"
+    ],
+    "description": "A discipline of doing one's work without clinging to its rewards. Krishna counsels Arjuna to keep acting while relinquishing attachment.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--2-47",
+      "bhagavad-gita-besant-verse-numbered--3-19"
+    ]
+  },
+  {
+    "id": "bhakti",
+    "name": "Bhakti",
+    "aliases": [
+      "devotion",
+      "bhakti yoga"
+    ],
+    "description": "Devotion expressed in worship, attention, or an offering. The Gita uses a simple offering to show the importance of the devotion behind it.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--9-26",
+      "bhagavad-gita-besant-verse-numbered--12-2"
+    ]
+  },
+  {
+    "id": "jnana",
+    "name": "Jñāna",
+    "aliases": [
+      "jnana",
+      "gyan",
+      "wisdom"
+    ],
+    "description": "Knowledge or wisdom. In the Gita's discussion of knowledge, wisdom purifies and is discovered through the discipline of yoga.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--4-38"
+    ]
+  },
+  {
+    "id": "moksha",
+    "name": "Mokṣa",
+    "aliases": [
+      "moksha",
+      "mukti",
+      "liberation"
+    ],
+    "description": "Release or liberation. The Gita describes freedom from renewed birth and closes with Krishna's promise of release in the language of refuge.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--8-16",
+      "bhagavad-gita-besant-verse-numbered--18-66"
+    ]
+  },
+  {
+    "id": "atman",
+    "name": "Ātman",
+    "aliases": [
+      "atman",
+      "self"
+    ],
+    "description": "The self. Upanishadic passages ask what the self is and how it relates to Brahman. The Katha presents it as hidden in the heart.",
+    "passage_ids": [
+      "mandukya-upanishad-hume--2",
+      "upanishads-muller-part-2--katha-upanishad-1-2-20"
+    ]
+  },
+  {
+    "id": "brahman",
+    "name": "Brahman",
+    "aliases": [
+      "brahma",
+      "the absolute",
+      "the eternal"
+    ],
+    "description": "A term for ultimate reality in these philosophical passages. Historical English translations can render it as Brahma or the Eternal, so read the surrounding passage to distinguish it from the deity Brahmā.",
+    "passage_ids": [
+      "mandukya-upanishad-hume--2",
+      "bhagavad-gita-besant-verse-numbered--8-3"
+    ]
+  },
+  {
+    "id": "paramatman",
+    "name": "Paramātman",
+    "aliases": [
+      "paramatman",
+      "supreme self"
+    ],
+    "description": "The Supreme Self. The Gita describes it as pervading and sustaining the worlds.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--15-17"
+    ]
+  },
+  {
+    "id": "tat-tvam-asi",
+    "name": "Tat tvam asi",
+    "aliases": [
+      "tat tvam asi",
+      "thou art that",
+      "you are that"
+    ],
+    "description": "An instruction Uddālaka gives Śvetaketu. Müller translates it as a statement that the subtle essence underlying things is also the student's own self.",
+    "passage_ids": [
+      "upanishads-muller-part-1--chandogya-upanishad-6-8-7"
+    ]
+  },
+  {
+    "id": "om",
+    "name": "Om",
+    "aliases": [
+      "aum",
+      "oṃ",
+      "ॐ"
+    ],
+    "description": "A sacred syllable. The Mandukya uses it to frame its account of reality and the self. The Gita describes its recitation in a passage about the highest path.",
+    "passage_ids": [
+      "mandukya-upanishad-hume--1",
+      "bhagavad-gita-besant-verse-numbered--8-13"
+    ]
+  },
+  {
+    "id": "turiya",
+    "name": "Turīya",
+    "aliases": [
+      "turiya",
+      "the fourth"
+    ],
+    "description": "The fourth in the Mandukya's account of the self. Verse 7 describes it through a series of negations and identifies it with the self.",
+    "passage_ids": [
+      "mandukya-upanishad-hume--7"
+    ]
+  },
+  {
+    "id": "guna",
+    "name": "Guṇa",
+    "aliases": [
+      "guna",
+      "gunas",
+      "sattva",
+      "rajas",
+      "tamas"
+    ],
+    "description": "One of the three qualities of nature. Besant renders them as harmony, motion, and inertia when the Gita discusses how they bind the embodied self.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--14-5",
+      "bhagavad-gita-besant-verse-numbered--3-27"
+    ]
+  },
+  {
+    "id": "prakriti",
+    "name": "Prakṛti",
+    "aliases": [
+      "prakriti",
+      "nature"
+    ],
+    "description": "Nature or material constitution. The Gita describes aspects of nature and its role in bringing forth the moving and unmoving world.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--7-4",
+      "bhagavad-gita-besant-verse-numbered--9-10"
+    ]
+  },
+  {
+    "id": "purusha",
+    "name": "Puruṣa",
+    "aliases": [
+      "purusha",
+      "purusa"
+    ],
+    "description": "A term with distinct uses across the texts. The Rigveda portrays a cosmic person, while Patañjali uses puruṣa in describing the seer and in defining Īśvara.",
+    "passage_ids": [
+      "rigveda-griffith--10-90-1",
+      "yoga-sutras-vivekananda--1-24",
+      "yoga-sutras-vivekananda--4-33"
+    ]
+  },
+  {
+    "id": "maya",
+    "name": "Māyā",
+    "aliases": [
+      "maya",
+      "divine illusion"
+    ],
+    "description": "A power that can veil or shape experience. In the Gita Krishna describes his māyā as hard to cross and relates it to the three qualities.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--7-14"
+    ]
+  },
+  {
+    "id": "ahamkara",
+    "name": "Ahaṃkāra",
+    "aliases": [
+      "ahamkara",
+      "ahankara",
+      "egoism"
+    ],
+    "description": "The sense of I or ego-making. In the Gita it helps explain why a person takes themselves to be the sole doer of actions.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--3-27",
+      "bhagavad-gita-besant-verse-numbered--7-4"
+    ]
+  },
+  {
+    "id": "shraddha",
+    "name": "Śraddhā",
+    "aliases": [
+      "shraddha",
+      "sraddha",
+      "faith"
+    ],
+    "description": "Faith or trust. The Gita describes a person's faith as shaped by their nature and as characteristic of who they are.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--17-3"
+    ]
+  },
+  {
+    "id": "yajna",
+    "name": "Yajña",
+    "aliases": [
+      "yajna",
+      "yagya",
+      "sacrifice"
+    ],
+    "description": "Sacrifice or offering. In the Gita, the idea helps explain how action performed for sacrifice can be distinguished from action that binds.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--3-9"
+    ]
+  },
+  {
+    "id": "rta",
+    "name": "Ṛta",
+    "aliases": [
+      "rta",
+      "rita",
+      "cosmic order"
+    ],
+    "description": "Order or rightness in Vedic usage. Griffith's Rigveda describes eternal law and truth arising from concentrated fervor in a creation hymn.",
+    "passage_ids": [
+      "rigveda-griffith--10-190-1"
+    ]
+  },
+  {
+    "id": "soma",
+    "name": "Soma",
+    "aliases": [
+      "pressed soma",
+      "soma offering"
+    ],
+    "description": "A pressed ritual offering and a divine figure celebrated in the Rigveda. In the linked hymn the offering is pressed for Indra.",
+    "passage_ids": [
+      "rigveda-griffith--9-1-1"
+    ]
+  },
+  {
+    "id": "sannyasa",
+    "name": "Sannyāsa",
+    "aliases": [
+      "sannyasa",
+      "samnyasa",
+      "renunciation"
+    ],
+    "description": "Renunciation. The Gita opens its final chapter by examining what it means to give up desire-driven acts or relinquish their fruits.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--18-2"
+    ]
+  },
+  {
+    "id": "abhyasa",
+    "name": "Abhyāsa",
+    "aliases": [
+      "abhyasa",
+      "practice"
+    ],
+    "description": "Sustained practice. Patañjali pairs practice with non-attachment as a way of steadying mental activity.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--1-12",
+      "yoga-sutras-vivekananda--1-13",
+      "bhagavad-gita-besant-verse-numbered--6-35"
+    ]
+  },
+  {
+    "id": "vairagya",
+    "name": "Vairāgya",
+    "aliases": [
+      "vairagya",
+      "dispassion",
+      "non-attachment"
+    ],
+    "description": "Dispassion or non-attachment. Patañjali explains it through the giving up of thirst for objects of experience.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--1-12",
+      "yoga-sutras-vivekananda--1-15"
+    ]
+  },
+  {
+    "id": "avidya",
+    "name": "Avidyā",
+    "aliases": [
+      "avidya",
+      "ignorance"
+    ],
+    "description": "Ignorance or misapprehension. Patañjali describes it as confusing the impermanent, painful, and non-self with their opposites.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-3",
+      "yoga-sutras-vivekananda--2-5"
+    ]
+  },
+  {
+    "id": "klesha",
+    "name": "Kleśa",
+    "aliases": [
+      "klesha",
+      "kleshas",
+      "affliction"
+    ],
+    "description": "An affliction or obstacle. Patañjali names ignorance, egoism, attachment, aversion, and clinging to life.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-3"
+    ]
+  },
+  {
+    "id": "ishvara",
+    "name": "Īśvara",
+    "aliases": [
+      "ishvara",
+      "isvara"
+    ],
+    "description": "Lord or ruler. In the Yoga Sutras, Īśvara is described as a special puruṣa untouched by afflictions or by the consequences of action.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--1-24"
+    ]
+  },
+  {
+    "id": "yama",
+    "name": "Yama",
+    "aliases": [
+      "yamas",
+      "restraints"
+    ],
+    "description": "The ethical restraints in Patañjali's eight-limbed yoga, including non-harming, truthfulness, and non-stealing. Yama is also the name of a figure in other texts.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-29",
+      "yoga-sutras-vivekananda--2-30"
+    ]
+  },
+  {
+    "id": "niyama",
+    "name": "Niyama",
+    "aliases": [
+      "niyamas",
+      "observances"
+    ],
+    "description": "The observances in Patañjali's yoga. Vivekananda's list includes purification, contentment, discipline, study, and worship.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-29",
+      "yoga-sutras-vivekananda--2-32"
+    ]
+  },
+  {
+    "id": "ahimsa",
+    "name": "Ahiṃsā",
+    "aliases": [
+      "ahimsa",
+      "nonviolence",
+      "non-harming"
+    ],
+    "description": "Non-harming. Vivekananda translates it as non-killing in the list of ethical restraints.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-30"
+    ]
+  },
+  {
+    "id": "pranayama",
+    "name": "Prāṇāyāma",
+    "aliases": [
+      "pranayama",
+      "breath regulation"
+    ],
+    "description": "Regulation of the breath. Patañjali places it among the eight limbs and describes work with inhalation and exhalation.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-29",
+      "yoga-sutras-vivekananda--2-49"
+    ]
+  },
+  {
+    "id": "pratyahara",
+    "name": "Pratyāhāra",
+    "aliases": [
+      "pratyahara",
+      "withdrawal of senses"
+    ],
+    "description": "Withdrawal of the senses from their usual objects. Patañjali describes how the senses follow the condition of the mind.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--2-54"
+    ]
+  },
+  {
+    "id": "dharana",
+    "name": "Dhāraṇā",
+    "aliases": [
+      "dharana",
+      "concentration"
+    ],
+    "description": "Holding the mind on a particular object or place. Patañjali introduces it before meditation and absorption.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--3-1"
+    ]
+  },
+  {
+    "id": "dhyana",
+    "name": "Dhyāna",
+    "aliases": [
+      "dhyana",
+      "meditation"
+    ],
+    "description": "Meditation as a sustained flow of attention toward the object. Patañjali describes it after the initial act of fixing attention.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--3-1",
+      "yoga-sutras-vivekananda--3-2"
+    ]
+  },
+  {
+    "id": "samadhi",
+    "name": "Samādhi",
+    "aliases": [
+      "samadhi",
+      "absorption"
+    ],
+    "description": "Absorption. Patañjali describes a state in which the object or meaning becomes prominent and the form of the meditation recedes.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--3-3"
+    ]
+  },
+  {
+    "id": "kaivalya",
+    "name": "Kaivalya",
+    "aliases": [
+      "independence",
+      "isolation",
+      "liberation in yoga"
+    ],
+    "description": "Independence or liberation in Patañjali's yoga. The closing aphorism relates it to the qualities of nature and consciousness established in its own nature.",
+    "passage_ids": [
+      "yoga-sutras-vivekananda--4-33"
+    ]
+  }
+]

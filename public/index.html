@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ask questions and read complete passages from Indian scriptures, with sources.">
+<title>Śruti · A library of Indian scripture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" type="module"></script>
+</head>
+<body id="top">
+<div class="tricolor" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Śruti home"><span class="seal" lang="sa">श्रु</span><span>Śruti<small>Scripture library</small></span></a>
+  <nav aria-label="Main navigation"><a href="#ask">Ask</a><a href="#reader">Read</a><a href="#companions">Companions</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span lang="sa">श्रुति</span><span>Indian scripture library</span></p>
+      <h1>Read the wisdom.<br><em>Follow the source.</em></h1>
+      <p class="intro">Explore the Bhagavad Gītā, Vedas, Upaniṣads, and the epics. Ask a question and trace the answer back to the passages it draws from.</p>
+      <div class="actions"><a class="button" href="#ask">Ask a question <span aria-hidden="true">↗</span></a><a class="quiet" href="#reader">Look up a verse <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="hero-image" role="img" aria-label="Illustration of an antique Indian manuscript and an oil lamp"></div>
+  </section>
+  <div class="inscription"><span aria-hidden="true">✦</span><span lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।</span><a href="#reader" data-reference="2.47">Bhagavad Gītā 2.47 ↗</a></div>
+  <div class="workbench">
+    <section class="panel" id="ask">
+      <h2>Ask the scriptures</h2>
+      <p>Find an answer with cited passages from the library.</p>
+      <form id="question-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="3" required maxlength="500" placeholder="What does the Gītā say about acting without attachment?"></textarea>
+        <button class="button" type="submit">Find an answer <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="examples" aria-label="Example questions"><button type="button" data-question="What does the Bhagavad Gita say about acting without attachment to results?">Action and attachment</button><button type="button" data-question="How does the Katha Upanishad explain the chariot metaphor?">The chariot metaphor</button></div>
+    </section>
+    <section class="panel" id="reader">
+      <h2>Find a verse</h2>
+      <p>Search by reference, a few remembered words, or an idea.</p>
+      <div class="reader-modes" role="group" aria-label="Verse search method">
+        <button type="button" aria-pressed="true" aria-controls="reader-form" data-reader-mode="reference">By reference</button>
+        <button type="button" aria-pressed="false" aria-controls="verse-search-form" data-reader-mode="search">By quote or meaning</button>
+      </div>
+      <form id="reader-form">
+        <label for="work">Text</label>
+        <select id="work" name="work"></select>
+        <div class="pair"><div><label for="reference">Reference</label><input id="reference" name="reference" autocomplete="off" required maxlength="44" placeholder="2.47"></div><div><label for="edition">Edition</label><select name="edition" id="edition"></select></div></div>
+        <button class="button secondary" type="submit">Read passage <span aria-hidden="true">→</span></button>
+      </form>
+      <form id="verse-search-form" hidden>
+        <label for="verse-query">Partial quote or description</label>
+        <textarea id="verse-query" name="query" rows="2" required minlength="4" maxlength="300" placeholder="The body is like a chariot"></textarea>
+        <label for="search-work">Text (optional)</label>
+        <select id="search-work" name="work"><option value="">All texts</option></select>
+        <button class="button secondary" type="submit">Search verses <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    <div class="result-wrap" id="result-wrap" hidden><section id="results" tabindex="-1" aria-label="Scripture search results"></section></div>
+  </div>
+  <section class="companion-section" id="companions">
+    <div><h2>Beyond the verse</h2><p>Follow the terms, people, and places that connect the texts.</p></div>
+    <div class="companions">
+      <a href="/companions/index.html#glossary"><span class="card-symbol" lang="sa" aria-hidden="true">अ</span><strong>Glossary</strong><span>Key terms and where they appear</span><span aria-hidden="true">↗</span></a>
+      <a href="/companions/index.html#characters"><span class="card-symbol" lang="sa" aria-hidden="true">न</span><strong>Character guides</strong><span>People, relationships, and passages</span><span aria-hidden="true">↗</span></a>
+      <a href="/companions/index.html#places"><span class="card-symbol" lang="sa" aria-hidden="true">भू</span><strong>Maps & places</strong><span>Sacred geography and epic settings</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+<footer><span>Śruti · Indian scripture library</span><a href="#top" id="top-link">Back to top ↑</a></footer>
+</body></html>

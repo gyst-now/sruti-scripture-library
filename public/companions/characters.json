@@ -1,0 +1,799 @@
+[
+  {
+    "id": "krishna",
+    "name": "Krishna",
+    "aliases": [
+      "Kṛṣṇa",
+      "Mādhava",
+      "Hṛṣīkeśa",
+      "Achyuta",
+      "Vāsudeva"
+    ],
+    "description": "Arjuna's charioteer and teacher in the Bhagavad Gita. The battlefield dialogue begins when Arjuna asks him to explain what he should do.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-14",
+      "bhagavad-gita-besant-verse-numbered--2-7",
+      "bhagavad-gita-besant-verse-numbered--12-2"
+    ],
+    "relationships": [
+      {
+        "character_id": "arjuna",
+        "relation": "charioteer and teacher of"
+      }
+    ]
+  },
+  {
+    "id": "arjuna",
+    "name": "Arjuna",
+    "aliases": [
+      "Arjun",
+      "Pārtha",
+      "Dhanañjaya",
+      "Kaunteya"
+    ],
+    "description": "A Pandava warrior whose requests to place the chariot between the armies and to receive guidance frame the early Gita.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-21",
+      "bhagavad-gita-besant-verse-numbered--2-7"
+    ],
+    "relationships": [
+      {
+        "character_id": "krishna",
+        "relation": "student of"
+      },
+      {
+        "character_id": "yudhishthira",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "bhima",
+        "relation": "brother of"
+      }
+    ]
+  },
+  {
+    "id": "sanjaya",
+    "name": "Sanjaya",
+    "aliases": [
+      "Sañjaya",
+      "Sanjay"
+    ],
+    "description": "The narrator who answers Dhritarashtra's question and recounts what happens at the battlefield.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-1",
+      "bhagavad-gita-besant-verse-numbered--1-2"
+    ],
+    "relationships": [
+      {
+        "character_id": "dhritarashtra",
+        "relation": "narrates the battle to"
+      }
+    ]
+  },
+  {
+    "id": "dhritarashtra",
+    "name": "Dhritarashtra",
+    "aliases": [
+      "Dhṛtarāṣṭra",
+      "Dhritarâshtra"
+    ],
+    "description": "The Kuru king whose question opens the Gita. In the Mahabharata genealogy he is the father of Duryodhana and the other Kaurava princes.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-1",
+      "book-01-ganguli--passage-1115"
+    ],
+    "relationships": [
+      {
+        "character_id": "duryodhana",
+        "relation": "father of"
+      },
+      {
+        "character_id": "sanjaya",
+        "relation": "hears the battle account from"
+      }
+    ]
+  },
+  {
+    "id": "duryodhana",
+    "name": "Duryodhana",
+    "aliases": [],
+    "description": "The Kaurava prince who surveys the Pandava army and approaches his teacher as the battle is about to begin.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-2",
+      "bhagavad-gita-besant-verse-numbered--1-8",
+      "book-01-ganguli--passage-1115"
+    ],
+    "relationships": [
+      {
+        "character_id": "dhritarashtra",
+        "relation": "son of"
+      },
+      {
+        "character_id": "drona",
+        "relation": "student of"
+      }
+    ]
+  },
+  {
+    "id": "bhishma",
+    "name": "Bhishma",
+    "aliases": [
+      "Bhīṣma",
+      "Bhîshma",
+      "Devavrata",
+      "Grandsire"
+    ],
+    "description": "The Kuru elder born Devavrata to Shantanu and Ganga. The Gita depicts the Grandsire sounding his conch to encourage the Kaurava prince.",
+    "passage_ids": [
+      "book-01-ganguli--passage-1114",
+      "bhagavad-gita-besant-verse-numbered--1-12"
+    ],
+    "relationships": [
+      {
+        "character_id": "dhritarashtra",
+        "relation": "elder of the same Kuru family"
+      }
+    ]
+  },
+  {
+    "id": "drona",
+    "name": "Drona",
+    "aliases": [
+      "Droṇa",
+      "Dronacharya",
+      "Bharadvaja's son"
+    ],
+    "description": "The teacher of the Kuru princes. Bhishma arranges for the Pandavas and Kauravas to study under him.",
+    "passage_ids": [
+      "book-01-ganguli--passage-1447",
+      "bhagavad-gita-besant-verse-numbered--1-2"
+    ],
+    "relationships": [
+      {
+        "character_id": "arjuna",
+        "relation": "teacher of"
+      },
+      {
+        "character_id": "duryodhana",
+        "relation": "teacher of"
+      }
+    ]
+  },
+  {
+    "id": "karna",
+    "name": "Karna",
+    "aliases": [
+      "Karṇa"
+    ],
+    "description": "A prominent warrior whom Duryodhana names among the champions on his side at the opening of the Gita.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-8"
+    ],
+    "relationships": [
+      {
+        "character_id": "duryodhana",
+        "relation": "fights on the side of"
+      }
+    ]
+  },
+  {
+    "id": "yudhishthira",
+    "name": "Yudhishthira",
+    "aliases": [
+      "Yudhiṣṭhira",
+      "Yudhisthira"
+    ],
+    "description": "The eldest Pandava and a king. His stake in the dice game leads Draupadi to challenge the assembly with a question about his authority.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-16",
+      "book-02-ganguli--passage-533",
+      "book-02-ganguli--passage-534"
+    ],
+    "relationships": [
+      {
+        "character_id": "arjuna",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "draupadi",
+        "relation": "husband of"
+      }
+    ]
+  },
+  {
+    "id": "bhima",
+    "name": "Bhima",
+    "aliases": [
+      "Bhīma",
+      "Bhîma",
+      "Bhimasena",
+      "Vrikodara"
+    ],
+    "description": "A Pandava warrior called Vrikodara. His conch is named Paundra in the Gita.",
+    "passage_ids": [
+      "bhagavad-gita-besant-verse-numbered--1-15"
+    ],
+    "relationships": [
+      {
+        "character_id": "arjuna",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "yudhishthira",
+        "relation": "brother of"
+      }
+    ]
+  },
+  {
+    "id": "draupadi",
+    "name": "Draupadi",
+    "aliases": [
+      "Draupadī",
+      "Pāñcālī",
+      "Panchali",
+      "Krishnaa"
+    ],
+    "description": "The queen of the Pandavas. In the dice-hall episode she asks whether Yudhishthira had already lost himself when he staked her.",
+    "passage_ids": [
+      "book-02-ganguli--passage-531",
+      "book-02-ganguli--passage-533"
+    ],
+    "relationships": [
+      {
+        "character_id": "yudhishthira",
+        "relation": "wife of"
+      }
+    ]
+  },
+  {
+    "id": "kunti",
+    "name": "Kunti",
+    "aliases": [
+      "Kuntī",
+      "Pritha",
+      "Pṛthā"
+    ],
+    "description": "Mother of Yudhishthira, Bhima, and Arjuna in the Pandava family. The epic's genealogy explains how she bears sons for Pandu.",
+    "passage_ids": [
+      "book-01-ganguli--passage-1116",
+      "bhagavad-gita-besant-verse-numbered--1-16"
+    ],
+    "relationships": [
+      {
+        "character_id": "yudhishthira",
+        "relation": "mother of"
+      },
+      {
+        "character_id": "bhima",
+        "relation": "mother of"
+      },
+      {
+        "character_id": "arjuna",
+        "relation": "mother of"
+      }
+    ]
+  },
+  {
+    "id": "rama",
+    "name": "Rama",
+    "aliases": [
+      "Rāma",
+      "Ráma",
+      "Raghava",
+      "son of Raghu"
+    ],
+    "description": "Prince of Ayodhya and husband of Sita. He accepts exile to honor his father's promise and later makes an alliance with Sugriva.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-7",
+      "valmiki-ramayana-griffith--passage-2048"
+    ],
+    "relationships": [
+      {
+        "character_id": "sita",
+        "relation": "husband of"
+      },
+      {
+        "character_id": "lakshmana",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "dasharatha",
+        "relation": "son of"
+      },
+      {
+        "character_id": "sugriva",
+        "relation": "ally of"
+      }
+    ]
+  },
+  {
+    "id": "sita",
+    "name": "Sita",
+    "aliases": [
+      "Sītā",
+      "Sítá",
+      "Janaki",
+      "Vaidehi",
+      "Maithili"
+    ],
+    "description": "Janaka's daughter and Rama's wife. She shares the forest exile, and her abduction drives the search that brings Hanuman to Lanka.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-8",
+      "valmiki-ramayana-griffith--passage-704",
+      "valmiki-ramayana-griffith--passage-2423"
+    ],
+    "relationships": [
+      {
+        "character_id": "rama",
+        "relation": "wife of"
+      },
+      {
+        "character_id": "hanuman",
+        "relation": "is sought by"
+      }
+    ]
+  },
+  {
+    "id": "lakshmana",
+    "name": "Lakshmana",
+    "aliases": [
+      "Lakṣmaṇa",
+      "Lakshmaṇ",
+      "Lakshman"
+    ],
+    "description": "Rama's brother and companion in exile. The opening summary emphasizes his decision to share Rama's hardships.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-7",
+      "valmiki-ramayana-griffith--passage-8"
+    ],
+    "relationships": [
+      {
+        "character_id": "rama",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "bharata",
+        "relation": "half-brother of"
+      }
+    ]
+  },
+  {
+    "id": "hanuman",
+    "name": "Hanuman",
+    "aliases": [
+      "Hanumān",
+      "Hanumán",
+      "son of the Wind God"
+    ],
+    "description": "Sugriva's envoy, who meets Rama and Lakshmana in disguise. He later crosses the sea as Rama's messenger to Sita.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-2027",
+      "valmiki-ramayana-griffith--passage-2031",
+      "valmiki-ramayana-griffith--passage-2423"
+    ],
+    "relationships": [
+      {
+        "character_id": "sugriva",
+        "relation": "envoy of"
+      },
+      {
+        "character_id": "rama",
+        "relation": "acts as messenger for"
+      },
+      {
+        "character_id": "sita",
+        "relation": "brings a message to"
+      }
+    ]
+  },
+  {
+    "id": "ravana",
+    "name": "Ravana",
+    "aliases": [
+      "Rāvaṇa",
+      "Rávan",
+      "Rāvana"
+    ],
+    "description": "The ruler of Lanka who abducts Sita in Valmiki's epic. The Uttara Kanda opens with sages addressing Rama after Ravana's defeat.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-2423",
+      "valmiki-ramayana-uttara-kanda-dutt--passage-4"
+    ],
+    "relationships": [
+      {
+        "character_id": "sita",
+        "relation": "abducts"
+      },
+      {
+        "character_id": "vibhishana",
+        "relation": "brother of"
+      }
+    ]
+  },
+  {
+    "id": "dasharatha",
+    "name": "Dasharatha",
+    "aliases": [
+      "Daśaratha",
+      "Dasaratha"
+    ],
+    "description": "King of Ayodhya and father of Rama. The epic's opening summary connects his promise to Kaikeyi with Rama's exile.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-43",
+      "valmiki-ramayana-griffith--passage-6",
+      "valmiki-ramayana-griffith--passage-7"
+    ],
+    "relationships": [
+      {
+        "character_id": "rama",
+        "relation": "father of"
+      },
+      {
+        "character_id": "bharata",
+        "relation": "father of"
+      },
+      {
+        "character_id": "kaikeyi",
+        "relation": "husband of"
+      }
+    ]
+  },
+  {
+    "id": "bharata",
+    "name": "Bharata",
+    "aliases": [
+      "Bharat"
+    ],
+    "description": "Rama's half-brother in the Ramayana. When pressed to rule, he seeks Rama in the forest and recognizes Rama's claim.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-9"
+    ],
+    "relationships": [
+      {
+        "character_id": "rama",
+        "relation": "half-brother of"
+      },
+      {
+        "character_id": "dasharatha",
+        "relation": "son of"
+      },
+      {
+        "character_id": "kaikeyi",
+        "relation": "son of"
+      }
+    ]
+  },
+  {
+    "id": "kaikeyi",
+    "name": "Kaikeyi",
+    "aliases": [
+      "Kaikeyī",
+      "Kaikeyí"
+    ],
+    "description": "Dasharatha's queen and Bharata's mother. Her demands interrupt Rama's planned installation and lead to his departure to the forest.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-6",
+      "valmiki-ramayana-griffith--passage-7"
+    ],
+    "relationships": [
+      {
+        "character_id": "dasharatha",
+        "relation": "wife of"
+      },
+      {
+        "character_id": "bharata",
+        "relation": "mother of"
+      }
+    ]
+  },
+  {
+    "id": "sugriva",
+    "name": "Sugriva",
+    "aliases": [
+      "Sugrīva",
+      "Sugríva"
+    ],
+    "description": "A Vānara chief who makes an alliance with Rama. His conflict with his elder brother Vali helps explain the terms of their agreement.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-2048",
+      "valmiki-ramayana-griffith--passage-2074"
+    ],
+    "relationships": [
+      {
+        "character_id": "vali",
+        "relation": "younger brother of"
+      },
+      {
+        "character_id": "hanuman",
+        "relation": "sends as envoy"
+      },
+      {
+        "character_id": "rama",
+        "relation": "ally of"
+      }
+    ]
+  },
+  {
+    "id": "vali",
+    "name": "Vali",
+    "aliases": [
+      "Vāli",
+      "Bali",
+      "Báli"
+    ],
+    "description": "Sugriva's elder brother and rival for the Vānara kingdom. In Griffith's edition his name appears as Báli.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-2052",
+      "valmiki-ramayana-griffith--passage-2074"
+    ],
+    "relationships": [
+      {
+        "character_id": "sugriva",
+        "relation": "elder brother of"
+      }
+    ]
+  },
+  {
+    "id": "vibhishana",
+    "name": "Vibhishana",
+    "aliases": [
+      "Vibhīṣaṇa",
+      "Vibhishaṇ"
+    ],
+    "description": "Ravana's brother who leaves Lanka and seeks refuge with Rama. In the linked passage he introduces himself and asks for help.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-2708",
+      "valmiki-ramayana-griffith--passage-2714"
+    ],
+    "relationships": [
+      {
+        "character_id": "ravana",
+        "relation": "brother of"
+      },
+      {
+        "character_id": "rama",
+        "relation": "seeks refuge with"
+      }
+    ]
+  },
+  {
+    "id": "jatayu",
+    "name": "Jatayu",
+    "aliases": [
+      "Jaṭāyu",
+      "Jatayus",
+      "Jaṭáyus"
+    ],
+    "description": "An aged vulture who meets Rama near Panchavati and identifies himself through his family and ancestry.",
+    "passage_ids": [
+      "valmiki-ramayana-griffith--passage-1497",
+      "valmiki-ramayana-griffith--passage-1503"
+    ],
+    "relationships": [
+      {
+        "character_id": "rama",
+        "relation": "offers help to"
+      }
+    ]
+  },
+  {
+    "id": "nachiketa",
+    "name": "Nachiketa",
+    "aliases": [
+      "Naciketas",
+      "Nachiketas",
+      "Nakiketas"
+    ],
+    "description": "The young questioner of the Katha Upanishad. After waiting at Death's house, he is offered three boons.",
+    "passage_ids": [
+      "upanishads-muller-part-2--katha-upanishad-1-1-1",
+      "upanishads-muller-part-2--katha-upanishad-1-1-9"
+    ],
+    "relationships": [
+      {
+        "character_id": "yama",
+        "relation": "receives instruction from"
+      }
+    ]
+  },
+  {
+    "id": "yama",
+    "name": "Yama",
+    "aliases": [
+      "Death",
+      "Vaivasvata"
+    ],
+    "description": "The figure of Death who receives Nachiketa and grants him three boons in the Katha Upanishad. The same spelling also denotes a different concept in Patañjali's yoga.",
+    "passage_ids": [
+      "upanishads-muller-part-2--katha-upanishad-1-1-7",
+      "upanishads-muller-part-2--katha-upanishad-1-1-9"
+    ],
+    "relationships": [
+      {
+        "character_id": "nachiketa",
+        "relation": "teaches"
+      }
+    ]
+  },
+  {
+    "id": "uddalaka",
+    "name": "Uddālaka",
+    "aliases": [
+      "Uddalaka",
+      "Uddâlaka",
+      "Aruni"
+    ],
+    "description": "Śvetaketu's father and teacher in the Chandogya Upanishad. He uses everyday examples to explain the subtle essence of things.",
+    "passage_ids": [
+      "upanishads-muller-part-1--chandogya-upanishad-6-1-1",
+      "upanishads-muller-part-1--chandogya-upanishad-6-8-7"
+    ],
+    "relationships": [
+      {
+        "character_id": "shvetaketu",
+        "relation": "father and teacher of"
+      }
+    ]
+  },
+  {
+    "id": "shvetaketu",
+    "name": "Śvetaketu",
+    "aliases": [
+      "Shvetaketu",
+      "Svetaketu"
+    ],
+    "description": "The son and student of Uddālaka. The oft-cited instruction tat tvam asi is addressed to him.",
+    "passage_ids": [
+      "upanishads-muller-part-1--chandogya-upanishad-6-1-1",
+      "upanishads-muller-part-1--chandogya-upanishad-6-8-7"
+    ],
+    "relationships": [
+      {
+        "character_id": "uddalaka",
+        "relation": "son and student of"
+      }
+    ]
+  },
+  {
+    "id": "yajnavalkya",
+    "name": "Yājñavalkya",
+    "aliases": [
+      "Yajnavalkya",
+      "Yâgñavalkya"
+    ],
+    "description": "A teacher and debate participant in the Brihadaranyaka Upanishad. The text records his dialogue with Maitreyī and his exchange with Gārgī.",
+    "passage_ids": [
+      "upanishads-muller-part-2--brihadaranyaka-upanishad-2-4-1",
+      "upanishads-muller-part-2--brihadaranyaka-upanishad-3-6-1"
+    ],
+    "relationships": [
+      {
+        "character_id": "gargi",
+        "relation": "debates with"
+      },
+      {
+        "character_id": "maitreyi",
+        "relation": "speaks with"
+      }
+    ]
+  },
+  {
+    "id": "gargi",
+    "name": "Gārgī",
+    "aliases": [
+      "Gargi",
+      "Gârgî",
+      "Vacaknavi"
+    ],
+    "description": "A questioner in the Brihadaranyaka Upanishad. She challenges Yājñavalkya about what the world is woven upon.",
+    "passage_ids": [
+      "upanishads-muller-part-2--brihadaranyaka-upanishad-3-6-1",
+      "upanishads-muller-part-2--brihadaranyaka-upanishad-3-8-1"
+    ],
+    "relationships": [
+      {
+        "character_id": "yajnavalkya",
+        "relation": "questions"
+      }
+    ]
+  },
+  {
+    "id": "maitreyi",
+    "name": "Maitreyī",
+    "aliases": [
+      "Maitreyi",
+      "Maitreyî"
+    ],
+    "description": "Yājñavalkya's wife and interlocutor in a Brihadaranyaka Upanishad dialogue that begins with his plan to leave the household.",
+    "passage_ids": [
+      "upanishads-muller-part-2--brihadaranyaka-upanishad-2-4-1"
+    ],
+    "relationships": [
+      {
+        "character_id": "yajnavalkya",
+        "relation": "wife and interlocutor of"
+      }
+    ]
+  },
+  {
+    "id": "agni",
+    "name": "Agni",
+    "aliases": [
+      "fire god",
+      "Agni the priest"
+    ],
+    "description": "The Vedic fire deity. The opening Rigveda verse invokes Agni as priest and minister of sacrifice.",
+    "passage_ids": [
+      "rigveda-griffith--1-1-1"
+    ],
+    "relationships": []
+  },
+  {
+    "id": "indra",
+    "name": "Indra",
+    "aliases": [
+      "Śakra",
+      "Sakra",
+      "Shakra"
+    ],
+    "description": "A Vedic deity praised for strength and protection. A Soma hymn also shows his role as recipient of the pressed drink.",
+    "passage_ids": [
+      "rigveda-griffith--2-12-1",
+      "rigveda-griffith--9-1-1"
+    ],
+    "relationships": []
+  },
+  {
+    "id": "ushas",
+    "name": "Uṣas",
+    "aliases": [
+      "Ushas",
+      "dawn goddess"
+    ],
+    "description": "The dawn goddess addressed as daughter of the sky. The linked Rigveda hymn asks her to bring light and prosperity.",
+    "passage_ids": [
+      "rigveda-griffith--1-48-1"
+    ],
+    "relationships": []
+  },
+  {
+    "id": "chandika",
+    "name": "Caṇḍikā",
+    "aliases": [
+      "Chandika",
+      "Ambikā",
+      "Devi"
+    ],
+    "description": "A name of the Goddess invoked in the Devi Mahatmya. The translation also calls her Ambikā when the gods praise her after the battle.",
+    "passage_ids": [
+      "devi-mahatmya-pargiter--passage-2",
+      "devi-mahatmya-pargiter--passage-68"
+    ],
+    "relationships": [
+      {
+        "character_id": "mahisha",
+        "relation": "defeats"
+      }
+    ]
+  },
+  {
+    "id": "mahisha",
+    "name": "Mahiṣa",
+    "aliases": [
+      "Mahisha",
+      "Mahishasura",
+      "Mahiṣāsura"
+    ],
+    "description": "The buffalo-form adversary of the Goddess in the Devi Mahatmya. The fight and the gods' praise occupy successive cantos in Pargiter's edition.",
+    "passage_ids": [
+      "devi-mahatmya-pargiter--passage-58",
+      "devi-mahatmya-pargiter--passage-71"
+    ],
+    "relationships": [
+      {
+        "character_id": "chandika",
+        "relation": "opposes"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+corpus/
+rag/
+work/
+companions/
+outputs/
+node_modules/
+.env*
+.git/

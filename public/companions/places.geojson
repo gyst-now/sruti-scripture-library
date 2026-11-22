@@ -1,0 +1,423 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "kurukshetra",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.82,
+          29.97
+        ]
+      },
+      "properties": {
+        "id": "kurukshetra",
+        "name": "Kurukshetra",
+        "aliases": [
+          "Kurukṣetra",
+          "field of Kuru"
+        ],
+        "association": "narrative_setting",
+        "description": "The Gita opens with Dhritarashtra asking about the armies assembled on the field of Kuru. The pin is a modern reference point for Kurukshetra in Haryana.",
+        "passage_ids": [
+          "bhagavad-gita-besant-verse-numbered--1-1"
+        ],
+        "location_source": "https://kurukshetra.gov.in/geography-location/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jyotisar",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.76,
+          29.96
+        ]
+      },
+      "properties": {
+        "id": "jyotisar",
+        "name": "Jyotisar",
+        "aliases": [
+          "Jyoti Sar",
+          "Jyotisar Tirtha"
+        ],
+        "association": "traditional_association",
+        "description": "A pilgrimage site near Kurukshetra traditionally associated with Krishna's teaching to Arjuna. The linked verse describes Arjuna asking for guidance.",
+        "passage_ids": [
+          "bhagavad-gita-besant-verse-numbered--2-7"
+        ],
+        "location_source": "https://kurukshetra.gov.in/jyotisar/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hastinapur",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.02,
+          29.16
+        ]
+      },
+      "properties": {
+        "id": "hastinapur",
+        "name": "Hastinapur",
+        "aliases": [
+          "Hastināpura",
+          "Hastinapura"
+        ],
+        "association": "narrative_setting",
+        "description": "The Kuru capital in the Mahabharata, described in connection with Shantanu's reign. The pin marks the modern town in Uttar Pradesh.",
+        "passage_ids": [
+          "book-01-ganguli--passage-1159"
+        ],
+        "location_source": "https://vishwakosh.marathi.gov.in/23765/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "indraprastha",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.24,
+          28.61
+        ]
+      },
+      "properties": {
+        "id": "indraprastha",
+        "name": "Indraprastha",
+        "aliases": [
+          "Indrapat",
+          "Purana Qila"
+        ],
+        "association": "traditional_association",
+        "description": "The Pandava city where Krishna visits Yudhishthira in the Sabha Parva. The pin marks the Purana Qila area in Delhi, traditionally associated with the epic city.",
+        "passage_ids": [
+          "book-02-ganguli--passage-121"
+        ],
+        "location_source": "https://delhitourism.gov.in/aboutus/eight_cities_delhi.html"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "naimisharanya",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.5,
+          27.35
+        ]
+      },
+      "properties": {
+        "id": "naimisharanya",
+        "name": "Naimisharanya",
+        "aliases": [
+          "Naimiṣāraṇya",
+          "Naimisha",
+          "Nimsar"
+        ],
+        "association": "traditional_association",
+        "description": "The Naimisha forest is the setting of the Mahabharata's opening frame, where Sauti approaches assembled sages. The pin marks the present-day pilgrimage site in Sitapur district.",
+        "passage_ids": [
+          "book-01-ganguli--passage-2"
+        ],
+        "location_source": "https://vishwakosh.marathi.gov.in/19850/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ayodhya",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          82.2,
+          26.8
+        ]
+      },
+      "properties": {
+        "id": "ayodhya",
+        "name": "Ayodhya",
+        "aliases": [
+          "Ayodhyā",
+          "Ayodhyá"
+        ],
+        "association": "narrative_setting",
+        "description": "The Ramayana describes Ayodhya as the royal city and seat of Dasharatha. The pin marks the modern city in Uttar Pradesh.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-40",
+          "valmiki-ramayana-griffith--passage-47"
+        ],
+        "location_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1513307&lang=2&reg=48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "chitrakoot",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.87,
+          25.18
+        ]
+      },
+      "properties": {
+        "id": "chitrakoot",
+        "name": "Chitrakoot",
+        "aliases": [
+          "Chitrakūṭa",
+          "Chitrakúṭa"
+        ],
+        "association": "traditional_association",
+        "description": "The epic's framing summary describes Rama, Sita, and Lakshmana living at Chitrakuta during exile. The pin marks the modern Chitrakoot pilgrimage area.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-8"
+        ],
+        "location_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1513307&lang=2&reg=48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "panchavati",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.79,
+          20.01
+        ]
+      },
+      "properties": {
+        "id": "panchavati",
+        "name": "Panchavati",
+        "aliases": [
+          "Pañcavaṭī",
+          "Panchavaṭí",
+          "Nashik"
+        ],
+        "association": "traditional_association",
+        "description": "A forest dwelling recommended to Rama in the Ramayana. The pin marks the Panchavati area of Nashik, the place associated with the episode in local tradition.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-1494",
+          "valmiki-ramayana-griffith--passage-1496"
+        ],
+        "location_source": "https://nashik.gov.in/en/tourist-place/panchvati/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kishkindha",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.46,
+          15.34
+        ]
+      },
+      "properties": {
+        "id": "kishkindha",
+        "name": "Kishkindha",
+        "aliases": [
+          "Kiṣkindhā",
+          "Kishkindhá",
+          "Hampi"
+        ],
+        "association": "traditional_association",
+        "description": "The Vānara kingdom at the center of Sugriva and Vali's conflict. The pin uses the Hampi area as a modern reference point for the epic association.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-2094",
+          "valmiki-ramayana-griffith--passage-2115"
+        ],
+        "location_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1513307&lang=2&reg=48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lanka",
+      "geometry": null,
+      "properties": {
+        "id": "lanka",
+        "name": "Lanka",
+        "aliases": [
+          "Laṅkā",
+          "Lanká"
+        ],
+        "association": "textual_place",
+        "description": "The island kingdom ruled by Ravana in the Ramayana. Hanuman crosses the sea to reach it. This entry records the narrative setting without assigning it a modern coordinate.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-2428",
+          "valmiki-ramayana-griffith--passage-2708"
+        ],
+        "location_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rameswaram",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.31,
+          9.29
+        ]
+      },
+      "properties": {
+        "id": "rameswaram",
+        "name": "Rameswaram",
+        "aliases": [
+          "Rameshwaram",
+          "Rāmeśvaram"
+        ],
+        "association": "traditional_association",
+        "description": "A Tamil Nadu pilgrimage town associated by tradition with Rama's crossing. The linked canto tells how Nala offers to build the bridge.",
+        "passage_ids": [
+          "valmiki-ramayana-griffith--passage-2735"
+        ],
+        "location_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1513307&lang=2&reg=48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "mathura",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.67,
+          27.5
+        ]
+      },
+      "properties": {
+        "id": "mathura",
+        "name": "Mathura",
+        "aliases": [
+          "Mathurā",
+          "Mathurâ"
+        ],
+        "association": "narrative_setting",
+        "description": "The Bhagavata tells of Krishna's arrival at Mathura with Balarama. The map pin marks the modern city in Uttar Pradesh.",
+        "passage_ids": [
+          "bhagavata-purana-anand-aadhar--10-41-19"
+        ],
+        "location_source": "https://mathura.nic.in/about-district/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "vrindavan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.7,
+          27.58
+        ]
+      },
+      "properties": {
+        "id": "vrindavan",
+        "name": "Vrindavan",
+        "aliases": [
+          "Vṛndāvana",
+          "Vrindâvana",
+          "Brindavan"
+        ],
+        "association": "traditional_association",
+        "description": "The Bhagavata describes Vrindavana as a forest suitable for the cowherd community. The pin marks the present-day pilgrimage town near Mathura.",
+        "passage_ids": [
+          "bhagavata-purana-anand-aadhar--10-11-28"
+        ],
+        "location_source": "https://mathura.nic.in/about-district/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "govardhan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.46,
+          27.5
+        ]
+      },
+      "properties": {
+        "id": "govardhan",
+        "name": "Govardhan",
+        "aliases": [
+          "Govardhana",
+          "Govardhan Hill"
+        ],
+        "association": "traditional_association",
+        "description": "The hill Krishna lifts to shelter the cowherds in the Bhagavata. The pin points to the present-day Govardhan pilgrimage area.",
+        "passage_ids": [
+          "bhagavata-purana-anand-aadhar--10-25-19"
+        ],
+        "location_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1513307&lang=2&reg=48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dwarka",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.97,
+          22.24
+        ]
+      },
+      "properties": {
+        "id": "dwarka",
+        "name": "Dwarka",
+        "aliases": [
+          "Dvārakā",
+          "Dvaraka",
+          "Dvârakâ"
+        ],
+        "association": "traditional_association",
+        "description": "The Bhagavata describes Krishna founding a fortified city in the sea. The pin shows present-day Dwarka in Gujarat, the pilgrimage town associated with Krishna.",
+        "passage_ids": [
+          "bhagavata-purana-anand-aadhar--10-50-49"
+        ],
+        "location_source": "https://devbhumidwarka.nic.in/about-district/"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ganga",
+      "geometry": null,
+      "properties": {
+        "id": "ganga",
+        "name": "Ganga",
+        "aliases": [
+          "Gaṅgā",
+          "Ganges",
+          "Gangâ"
+        ],
+        "association": "river",
+        "description": "The Ganga is invoked in the Rigveda's hymn to rivers and named again in the Gita. The entry represents the river as a whole.",
+        "passage_ids": [
+          "rigveda-griffith--10-75-5",
+          "bhagavad-gita-besant-verse-numbered--10-31"
+        ],
+        "location_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yamuna",
+      "geometry": null,
+      "properties": {
+        "id": "yamuna",
+        "name": "Yamuna",
+        "aliases": [
+          "Yamunā",
+          "Jamuna"
+        ],
+        "association": "river",
+        "description": "A river named alongside the Ganga in the Rigveda's river hymn. The modern Mathura district describes the communities on its eastern and western banks.",
+        "passage_ids": [
+          "rigveda-griffith--10-75-5"
+        ],
+        "location_source": "https://mathura.nic.in/how-to-reach/"
+      }
+    }
+  ]
+}
