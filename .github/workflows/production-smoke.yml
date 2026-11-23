@@ -49,7 +49,7 @@ jobs:
           }
           JS
 
-      - name: Verify the live homepage and Bhagavad Gita 2.47
+      - name: Verify the live homepage, companions, and Bhagavad Gita 2.47
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
@@ -68,6 +68,16 @@ jobs:
             assert.equal(homepage.status, 200, 'Homepage HTTP status');
             assert.match(await homepage.text(), /<title>Śruti\b/, 'Homepage title');
             console.log('Homepage passed.');
+
+            const companions = await fetch(new URL('/companions/index.html', home), { signal: AbortSignal.timeout(15_000) });
+            assert.equal(companions.status, 200, 'Companion guides HTTP status');
+            const companionPage = await companions.text();
+            for (const section of ['glossary', 'characters', 'places']) {
+              assert.ok(companionPage.includes('id="' + section + '"'), 'Expected companion section ' + section);
+            }
+            const passages = await fetch(new URL('/companions/passages.html', home), { signal: AbortSignal.timeout(15_000) });
+            assert.equal(passages.status, 200, 'Companion passages HTTP status');
+            console.log('Companion pages passed.');
 
             const verse = await fetch(lookup, { signal: AbortSignal.timeout(15_000) });
             assert.equal(verse.status, 200, 'Verse lookup HTTP status');

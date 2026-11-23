@@ -1,7 +1,7 @@
 corpus/
 rag/
 work/
-companions/
+/companions/
 outputs/
 node_modules/
 .env*
