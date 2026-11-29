@@ -82,3 +82,21 @@ test('direct definitions and character questions identify the requested guide', 
     assert.ok(selectCompanions(question, open).some(candidate => candidate.entry.id === id && candidate.directTopic));
   }
 });
+
+test('Krishna and Arjuna’s relationship uses the shared evidence in Gita 2.7', async () => {
+  const question = 'Who is Arjuna in the Bhagavad Gita, and what is his relationship to Krishna?';
+  const section = '2.7';
+  const expected = selectCompanions(question, open);
+  assert.deepEqual(expected.map(({ entry }) => entry.id).sort(), ['arjuna', 'krishna']);
+  assert.ok(expected.every(row => row.passages.length === 1 && row.passages[0].reference === section));
+  const source = expected[0].passages[0];
+  const row = passage(section, source.position, 'I am Thy disciple. Teach me.');
+  const result = await companionEvidence(question, open, [row]);
+  assert.equal(result.relationshipPassage, row);
+  const { evidence } = answerEvidence(result.passages, row, result.companions);
+  const formatted = formatAnswer([{ text: 'Arjuna asks Krishna to teach him.', evidence: ['e1x1'] }],
+    evidence, result.passages, { ...open, exactGroups: [[row]], companions: result.companions, comparison: false });
+  assert.equal(formatted.citations[0].verse_ref, section);
+  assert.match(formatted.answer, /disciple|teach/);
+  assert.equal(formatted.citations[1].kind, 'companion');
+});

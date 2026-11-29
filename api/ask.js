@@ -212,10 +212,14 @@ export default async function handler(req, res) {
     const evidence = needsSource ? { passages, companions: [] }
       : await companionEvidence(question, { scope, namedWorks, exactGroups }, passages);
     try {
+      const relationshipPassage = comparison ? null : evidence.relationshipPassage;
       return res.json(await answer(question, evidence.passages, {
-        comparison, namedWorks, exactGroups: exact, preferredPassage, needsSource,
+        comparison, namedWorks, exactGroups: relationshipPassage ? [...exact, [relationshipPassage]] : exact,
+        preferredPassage: relationshipPassage ?? preferredPassage, needsSource,
         companions: evidence.companions,
-        focusInstructions: focus?.instructions,
+        focusInstructions: relationshipPassage
+          ? 'Use the direct-topic passage, Bhagavad Gita 2.7, when explaining that Arjuna is Krishna’s disciple and asks him for instruction. Cite it for that relationship. Use other passages only for separate details they directly support.'
+          : focus?.instructions,
       }));
     } catch (error) {
       console.error('Answer synthesis:', error.message);

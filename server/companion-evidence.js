@@ -25,6 +25,8 @@ const key = (edition, position) => edition + '/' + position;
 const intent = /\b(?:context|background|histor\w*|cultur\w*|archaeolog\w*|tradition\w*|custom\w*|ritual\w*|significan\w*|meaning|mean\b|relationship\w*|related to|who\s+(?:is|was|are|were)|where\s+(?:is|was|are|were)|why\b.*\b(?:important|matter\w*)|what\s+(?:is|was|are|were|does)\s+(?:the\s+)?(?:role|meaning|significance)|(?:define|explain the term)\b)/;
 const definition = /^\s*(?:what (?:is|are|was|were)|tell me about) (?:the (?:term|concept) )?/;
 const unrelated = /\b(?:hotels?|restaurants?|flights?|tickets?|weather|itinerar\w*|shopping|traffic|router|password|wifi|wi fi|stock price|opening hours|fuel price|population|mayor)\b/;
+const discipleship = 'bhagavad-gita-besant-verse-numbered--2-7';
+const relationship = /\b(?:relationship\w*|related to|teacher\w*|student\w*|disciple\w*|instruct\w*|mentor\w*|guidance)\b/;
 
 function directlyAsked(query, entry, labels) {
   if (entry.prefix === 'place') return Boolean(entry.location_source) &&
@@ -61,15 +63,20 @@ export function selectCompanions(question, { scope, namedWorks, exactGroups }) {
   const candidates = indexed.map(item => ({
     ...item, matched: matches(item.name) ? 2 : namedWorks.length && item.aliases.some(matches) ? 1 : 0,
   }));
+  const relationshipQuery = !exactKeys.size && namedWorks.length <= 1 && relationship.test(query) &&
+    ['krishna', 'arjuna'].every(id => candidates.some(({ entry, matched }) => entry.id === id && matched));
   const referenceOnly = contextual && exactKeys.size && !candidates.some(item => item.matched);
   return candidates.flatMap(({ entry, name, aliases, passages, matched }) => {
     if (!matched && !referenceOnly) return [];
+    const relationshipAnchor = relationshipQuery && ['krishna', 'arjuna'].includes(entry.id);
     const connected = passages.filter(passage => includesPassage(scope, { ...passage, section_ref: passage.reference }) &&
       (!namedWorks.length || namedWorks.includes(anchorWork(passage))) &&
-      (!exactKeys.size || exactKeys.has(key(passage.edition, passage.position))));
+      (!exactKeys.size || exactKeys.has(key(passage.edition, passage.position))) &&
+      (!relationshipAnchor || passage.id === discipleship));
     if (!connected.length) return [];
     return [{ entry, passages: connected.slice(0, 2), matched,
-      directTopic: directlyAsked(query, entry, namedWorks.length ? [name, ...aliases] : [name]) }];
+      relationshipAnchor,
+      directTopic: relationshipAnchor || directlyAsked(query, entry, namedWorks.length ? [name, ...aliases] : [name]) }];
   }).sort((a, b) => b.matched - a.matched || b.entry.name.length - a.entry.name.length).slice(0, 3);
 }
 
@@ -104,5 +111,9 @@ export async function companionEvidence(question, options, scripture) {
       directTopic,
     }];
   });
-  return { passages: [...rows.values()], companions };
+  const target = links.get(discipleship);
+  const relationshipPassage = selected.some(item => item.relationshipAnchor) && target
+    ? rows.get(key(target.edition, target.position))
+    : null;
+  return { passages: [...rows.values()], companions, relationshipPassage };
 }

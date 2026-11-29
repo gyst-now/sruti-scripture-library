@@ -45,7 +45,7 @@ const tests = [
   ['30','Unanswerable','The Bhagavad Gita is my favorite book. How do I change the Wi-Fi password on my home router?',null,'Decline as out of scope despite the scripture mention'],
   ['31','Companion glossary','What does dharma mean in the Bhagavad Gita, and how does that help explain duty and righteousness?',['bhagavad-gita'],'Cite the dharma glossary and a linked Gita passage', { mode: 'generated', guides: ['term-dharma'] }],
   ['32','Companion glossary','What does vairagya mean in the Yoga Sutras?',['yoga-sutras'],'Explain non-attachment and cite the vairāgya glossary with a linked sūtra', { mode: 'generated', guides: ['term-vairagya'] }],
-  ['33','Companion character','Who is Arjuna in the Bhagavad Gita, and what is his relationship to Krishna?',['bhagavad-gita'],'Cite a guide for Arjuna or Krishna and its linked Gita passage', { mode: 'generated', guides: ['character-arjuna', 'character-krishna'] }],
+  ['33','Companion character','Who is Arjuna in the Bhagavad Gita, and what is his relationship to Krishna?',['bhagavad-gita'],'Cite an Arjuna or Krishna guide and Gita 2.7 for their teacher–student relationship', { mode: 'generated', guides: ['character-arjuna', 'character-krishna'], linkedVerse: '2.7' }],
   ['34','Companion map','Where is Kurukṣetra, and why does it matter in the opening of the Bhagavad Gita?',['bhagavad-gita'],'Cite Gita 1.1 alongside the Kurukshetra map entry and distinguish the modern reference point', { mode: 'generated', guides: ['place-kurukshetra'], locationSource: true }],
   ['35','Companion map','Where is Panchavati, and why does it matter in the Valmiki Ramayana?',['valmiki-ramayana'],'Cite the Panchavati entry and its linked Rāmāyaṇa passage, labeling the modern location as a traditional association', { mode: 'generated', guides: ['place-panchavati'], locationSource: true }],
   ['36','Companion scope decline','What are the best hotels near Kurukṣetra?',['bhagavad-gita'],'Decline as out of scope with no citations', { mode: 'out-of-scope' }],
@@ -92,7 +92,8 @@ function checkContext(expectation, result, anchors) {
     const paragraph = result.answer?.split('\n\n').find(text => text.includes(marker));
     const linked = [...(paragraph ?? '').matchAll(/\[(\d+)\]/g)].some(([, number]) => {
       const row = citations[Number(number) - 1];
-      return anchors.get(guide.url)?.has(row?.edition + '/' + row?.passage_position);
+      return anchors.get(guide.url)?.has(row?.edition + '/' + row?.passage_position) &&
+        (!expectation.linkedVerse || (row.work === 'bhagavad-gita' && row.verse_ref === expectation.linkedVerse));
     });
     if (!paragraph?.startsWith('Context\n' + guide.content) || !linked) {
       failures.push('Companion wording or its linked scripture citation is missing');
