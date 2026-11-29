@@ -1,5 +1,6 @@
 import { getVercelOidcToken } from '@vercel/oidc';
 import { answerEvidence, comparisonRequested, formatAnswer } from '../server/answer-format.js';
+import { companionEvidence } from '../server/companion-evidence.js';
 import { comparisonAnchor } from '../server/comparison-anchor.js';
 import { allowed, lookup, nextNarrativePassages } from '../server/database.js';
 import { queryVector } from '../server/embedding.js';
@@ -75,20 +76,24 @@ For in-scope questions, use only the supplied excerpts. If they do not directly 
 For an answer, use up to three short paragraphs, each with one claim or a tightly related set of claims. Answer only what was asked, as briefly as possible. When asked what a passage says or what figures do, report the passage and stop. Skip interpretation, applications, themes, background, and restatements unless the user requests them. Every factual clause must be directly supported by the evidence for that paragraph. Copy the IDs of the exact supporting excerpts into the evidence array. Keep all citation references out of the text field. If a verse or section was named, include evidence from it. Avoid extended quotations. Omit details you cannot support.
 Use the comparison disposition when comparison is requested, including implied requests to compare distinct passages or subjects. The comparisonRequested flag marks questions already identified as comparisons. A question asking which comparison a single verse makes is an ordinary description of that verse. For comparison, provide a separate paragraph per side. In each text field, briefly identify how that side addresses the exact aspect of the question. This explanation is used only to select evidence and is never displayed. In the evidence field, put the IDs of one to three short excerpts drawn from at most two passages of that work and edition, with the strongest direct evidence first. Use only excerpts that directly answer the precise question. If both texts describe the same image or action, select that description in each text. Do not mistake a similar image elsewhere for the one asked about. If the question names a specific object or outcome, choose excerpts that explicitly name it or a clear equivalent. Skip commentary, interpretation, and supplementary excerpts if one already answers the question. If the requested comparison lacks direct quotable excerpts for any side, return insufficient. Never select an excerpt flagged as non-quotable in a comparison.`;
 
+const companionInstructions = `A source marked companion is an editorial guide. Use it only if it directly helps answer the question and explain the linked scripture. Write background in a separate short paragraph and cite both the companion and an ID from its linkedEvidence list in that same paragraph. Do not add a heading or source label. Use scripture excerpts for claims about the wording or narrative, and companion records only for context they explicitly support. Character guides and glossaries summarize the passages. A modern map pin or traditional association does not establish that a narrative happened there or when it happened. Identify those distinctions when relevant. If the reader asks for dates, archaeological evidence, or other background the records do not establish, say what is missing. Unrelated requests remain out of scope even if they name scripture or a linked place.`;
+
 async function answer(question, passages, options) {
   const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY;
   const direct = !process.env.AI_GATEWAY_API_KEY && Boolean(process.env.OPENAI_API_KEY);
   const model = process.env.SCRIPTURE_ANSWER_MODEL || (direct ? 'gpt-4.1-mini' : 'openai/gpt-4.1-mini');
   const token = apiKey || await getVercelOidcToken();
   const url = direct ? 'https://api.openai.com/v1/chat/completions' : 'https://ai-gateway.vercel.sh/v1/chat/completions';
-  const { sources, evidence } = answerEvidence(passages, options.preferredPassage);
+  const { sources, evidence } = answerEvidence(passages, options.preferredPassage, options.companions);
+  const system = [instructions, options.focusInstructions, options.companions?.length ? companionInstructions : null]
+    .filter(Boolean).join('\n');
   const result = await fetch(url, {
     method: 'POST',
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
       messages: [
-        { role: 'system', content: options.focusInstructions ? instructions + '\n' + options.focusInstructions : instructions },
+        { role: 'system', content: system },
         { role: 'user', content: JSON.stringify({ question, comparisonRequested: options.comparison, sources }) },
       ],
       response_format: {
@@ -204,9 +209,12 @@ export default async function handler(req, res) {
     const passages = needsSource ? [] : direct.length
       ? direct
       : focus?.rows ?? await retrieve(question, scope, work, seeds, namedWorks);
+    const evidence = needsSource ? { passages, companions: [] }
+      : await companionEvidence(question, { scope, namedWorks, exactGroups }, passages);
     try {
-      return res.json(await answer(question, passages, {
+      return res.json(await answer(question, evidence.passages, {
         comparison, namedWorks, exactGroups: exact, preferredPassage, needsSource,
+        companions: evidence.companions,
         focusInstructions: focus?.instructions,
       }));
     } catch (error) {

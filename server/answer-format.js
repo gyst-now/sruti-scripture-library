@@ -30,7 +30,7 @@ function excerptSpans(row) {
   return [...segmenter.segment(excerpt)].map(({ segment }) => segment.trim());
 }
 
-export function answerEvidence(passages, preferredPassage) {
+export function answerEvidence(passages, preferredPassage, companions = []) {
   const evidence = new Map();
   const sources = passages.map((row, index) => ({
     work: titles.get(workKey(row)) ?? row.title,
@@ -44,6 +44,20 @@ export function answerEvidence(passages, preferredPassage) {
         return span;
       }),
   }));
+  for (const [offset, companion] of companions.entries()) {
+    const index = passages.length + offset;
+    const id = 'e' + (index + 1) + 'x1';
+    evidence.set(id, { text: companion.content, index });
+    sources.push({
+      kind: 'companion',
+      title: companion.title,
+      category: companion.category,
+      association: companion.association,
+      linkedEvidence: passages.flatMap((row, index) => companion.anchors.includes(row.edition + '/' + row.passage_position)
+        ? sources[index].spans.map(span => span.id) : []),
+      spans: [{ id, text: companion.content }],
+    });
+  }
   return { sources, evidence };
 }
 
@@ -94,29 +108,53 @@ function comparisonBlocks(paragraphs, evidence, passages, namedWorks, preferredP
   return [...groups.values()].map(items => comparisonBlock(items, passages)).filter(Boolean);
 }
 
-export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups, preferredPassage }) {
+export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups, preferredPassage, companions = [] }) {
   if (!Array.isArray(paragraphs) || !paragraphs.length || paragraphs.length > 4) return null;
-  const checked = comparison ? comparisonBlocks(paragraphs, evidence, passages, namedWorks, preferredPassage) : [];
-  for (const paragraph of comparison ? [] : paragraphs) {
+  const ordinary = [];
+  const contextual = [];
+  for (const paragraph of paragraphs) {
     if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return null;
     const items = [...new Set(paragraph.evidence)].map(id => evidence.get(id));
     if (items.some(item => !item)) return null;
+    const companionItems = items.filter(item => item.index >= passages.length);
+    if (!companionItems.length && comparison) {
+      ordinary.push(paragraph);
+      continue;
+    }
     const text = citationFreeText(paragraph.text);
     if (!text) return null;
-    checked.push({ text, sources: [...new Set(items.map(item => item.index))] });
+    const sources = [...new Set(items.map(item => item.index))];
+    if (!companionItems.length) {
+      ordinary.push({ text, sources });
+      continue;
+    }
+    const anchors = new Set(items.filter(item => item.index < passages.length).map(({ index }) => {
+      const row = passages[index];
+      return row.edition + '/' + row.passage_position;
+    }));
+    if (companionItems.every(({ index }) => companions[index - passages.length].anchors.some(anchor => anchors.has(anchor)))) {
+      contextual.push({ text: 'Context\n' + text, sources });
+    }
   }
-  if (!checked.length) return null;
-  const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
-  const citedPassages = used.map(index => passages[index]);
-  if (comparison && (checked.length < 2 || citedPassages.length < 2 ||
+  const checked = comparison ? comparisonBlocks(ordinary, evidence, passages, namedWorks, preferredPassage) : ordinary;
+  if (!checked.length && !contextual.length) return null;
+  const ordinaryPassages = [...new Set(checked.flatMap(paragraph => paragraph.sources))].map(index => passages[index]);
+  if (comparison && (checked.length < 2 || ordinaryPassages.length < 2 ||
     checked.some((paragraph, index) => !paragraph.sources.some(source =>
       !checked.some((other, otherIndex) => otherIndex !== index && other.sources.includes(source)))) ||
-    namedWorks.some(work => !citedPassages.some(row => workKey(row) === work)))) return null;
+    namedWorks.some(work => !ordinaryPassages.some(row => workKey(row) === work)))) return null;
+  checked.push(...contextual);
+  const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
+  const citedPassages = used.filter(index => index < passages.length).map(index => passages[index]);
   const citedKeys = new Set(citedPassages.map(row => row.edition + '/' + row.passage_position));
   if (exactGroups.some(rows => !rows.some(row => citedKeys.has(row.edition + '/' + row.passage_position)))) return null;
   return {
     answer: checked.map(({ text, sources }) => text + ' ' +
       sources.map(index => '[' + (used.indexOf(index) + 1) + ']').join(' ')).join('\n\n'),
-    citations: citedPassages.map(publicPassage),
+    citations: used.map(index => {
+      if (index < passages.length) return publicPassage(passages[index]);
+      const { anchors, ...entry } = companions[index - passages.length];
+      return { ...entry, kind: 'companion' };
+    }),
   };
 }

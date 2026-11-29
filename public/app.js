@@ -264,6 +264,23 @@ function renderPassage(row, index, expand) {
   return card;
 }
 
+function renderCompanion(row, index) {
+  const card = node('details');
+  card.id = 'source-' + index;
+  card.append(node('summary', '[' + index + '] ' + row.title + ' · ' + row.category));
+  card.append(node('p', row.association ? 'Companion context · ' + row.association : 'Companion context', 'source-meta'));
+  card.append(node('p', row.content));
+  const guide = node('a', 'Open companion entry');
+  guide.href = row.url;
+  card.append(guide);
+  if (row.location_source) {
+    const location = node('a', 'Location source');
+    location.href = row.location_source;
+    card.append(' · ', location);
+  }
+  return card;
+}
+
 function renderAnswer(data) {
   results.append(node('h2', 'Answer'));
   const paragraph = node('p', null, 'answer');
@@ -285,7 +302,8 @@ function renderAnswer(data) {
   if (data.model) results.append(node('p', 'Answer model ' + data.model, 'source-meta'));
   if (data.citations.length) {
     const citations = node('div', null, 'citations');
-    data.citations.forEach((row, index) => citations.append(renderPassage(row, index + 1, false)));
+    data.citations.forEach((row, index) => citations.append(row.kind === 'companion'
+      ? renderCompanion(row, index + 1) : renderPassage(row, index + 1, false)));
     results.append(citations);
   }
 }

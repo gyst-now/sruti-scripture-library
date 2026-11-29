@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { answerEvidence, formatAnswer } from '../server/answer-format.js';
+import { companionEvidence, selectCompanions } from '../server/companion-evidence.js';
+import { sourceSelection } from '../server/sources.js';
+
+const gita = 'bhagavad-gita';
+const book = 'bhagavad-gita-besant-verse-numbered';
+const open = { scope: null, namedWorks: [gita], exactGroups: [] };
+const question = 'Why is Kurukṣetra significant in the opening of the Bhagavad Gita?';
+const passage = (ref, position, content) => ({
+  work: gita, edition: book, passage_position: position, section_ref: '1', verse_ref: ref, content,
+});
+const opening = passage('1.1', 1, 'The two armies assembled on the field of Kuru.');
+const another = passage('1.2', 2, 'Another scripture passage.');
+
+test('context is selected for linked scripture topics in each companion category', () => {
+  assert.equal(selectCompanions(question, open)[0].entry.id, 'kurukshetra');
+  assert.ok(selectCompanions('What does dharma mean in the Bhagavad Gita?', open)
+    .some(({ entry }) => entry.id === 'dharma'));
+  assert.ok(selectCompanions('Who is Arjuna in the Bhagavad Gita?', open)
+    .some(({ entry }) => entry.id === 'arjuna'));
+  assert.ok(selectCompanions('What is dharma?', { ...open, namedWorks: [] })
+    .some(({ entry }) => entry.id === 'dharma'));
+});
+
+test('travel questions, unrelated references, and excluded sources get no companion context', () => {
+  for (const prompt of [
+    'What hotels near Kurukshetra are best?',
+    'What is the weather in Kurukshetra where the Gita takes place?',
+    'What is the best neighborhood in Kurukshetra?',
+    'What does Bhagavad Gita 2.47 say about the fruits of action?',
+  ]) assert.deepEqual(selectCompanions(prompt, open), []);
+  assert.deepEqual(selectCompanions(question, { ...open,
+    scope: sourceSelection({ works: ['rigveda'] }),
+  }), []);
+  assert.deepEqual(selectCompanions(question, { ...open, exactGroups: [{ selected: [another] }] }), []);
+  assert.ok(selectCompanions('What is the context of Bhagavad Gita 1.1?', {
+    ...open, exactGroups: [{ selected: [opening] }],
+  }).some(({ entry }) => entry.id === 'kurukshetra'));
+});
+
+test('a companion citation requires a linked scripture citation on the same paragraph', async () => {
+  const { passages, companions } = await companionEvidence(question, open, [opening, another]);
+  const { sources, evidence } = answerEvidence(passages, null, companions);
+  assert.deepEqual(sources[2].linkedEvidence, ['e1x1']);
+  const options = { namedWorks: [gita], exactGroups: [], companions, comparison: false };
+  const scripture = { text: 'The armies gather on the field of Kuru.', evidence: ['e1x1'] };
+  const context = { text: 'The map uses a modern reference point.', evidence: ['e1x1', 'e3x1'] };
+  const accepted = formatAnswer([scripture, context], evidence, passages, options);
+  assert.match(accepted.answer, /Context\nThe map uses a modern reference point\. \[1\] \[2\]/);
+  assert.equal(accepted.citations[1].url, '/companions/index.html#place-kurukshetra');
+  assert.equal(accepted.citations[1].kind, 'companion');
+  assert.equal(accepted.citations[1].anchors, undefined);
+  assert.equal(accepted.citations[1].association, 'Narrative setting');
+  assert.match(accepted.citations[1].location_source, /^https:\/\//);
+  for (const IDs of [['e3x1'], ['e2x1', 'e3x1']]) {
+    const rejected = formatAnswer([scripture, { ...context, evidence: IDs }], evidence, passages, options);
+    assert.equal(rejected.answer, 'The armies gather on the field of Kuru. [1]');
+    assert.equal(rejected.citations.length, 1);
+  }
+});
