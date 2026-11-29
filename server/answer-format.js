@@ -143,6 +143,17 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
     checked.some((paragraph, index) => !paragraph.sources.some(source =>
       !checked.some((other, otherIndex) => otherIndex !== index && other.sources.includes(source)))) ||
     namedWorks.some(work => !ordinaryPassages.some(row => workKey(row) === work)))) return null;
+  // For a direct location question, a verified map note can supplement the answer
+  // when that answer already cites the note's linked passage.
+  for (const [offset, companion] of companions.entries()) {
+    const index = passages.length + offset;
+    if (!companion.directLocation || contextual.some(paragraph => paragraph.sources.includes(index))) continue;
+    const linked = ordinaryPassages.find(row => companion.anchors.includes(row.edition + '/' + row.passage_position));
+    if (linked) contextual.push({
+      text: 'Context\n' + companion.content,
+      sources: [passages.indexOf(linked), index],
+    });
+  }
   checked.push(...contextual);
   const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
   const citedPassages = used.filter(index => index < passages.length).map(index => passages[index]);
@@ -153,7 +164,7 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
       sources.map(index => '[' + (used.indexOf(index) + 1) + ']').join(' ')).join('\n\n'),
     citations: used.map(index => {
       if (index < passages.length) return publicPassage(passages[index]);
-      const { anchors, ...entry } = companions[index - passages.length];
+      const { anchors, directLocation, ...entry } = companions[index - passages.length];
       return { ...entry, kind: 'companion' };
     }),
   };

@@ -53,13 +53,15 @@ export function selectCompanions(question, { scope, namedWorks, exactGroups }) {
     ...item, matched: matches(item.name) ? 2 : namedWorks.length && item.aliases.some(matches) ? 1 : 0,
   }));
   const referenceOnly = contextual && exactKeys.size && !candidates.some(item => item.matched);
-  return candidates.flatMap(({ entry, passages, matched }) => {
+  return candidates.flatMap(({ entry, name, aliases, passages, matched }) => {
     if (!matched && !referenceOnly) return [];
     const connected = passages.filter(passage => includesPassage(scope, { ...passage, section_ref: passage.reference }) &&
       (!namedWorks.length || namedWorks.includes(anchorWork(passage))) &&
       (!exactKeys.size || exactKeys.has(key(passage.edition, passage.position))));
     if (!connected.length) return [];
-    return [{ entry, passages: connected.slice(0, 2), matched }];
+    const directLocation = entry.prefix === 'place' && Boolean(entry.location_source) &&
+      [name, ...aliases].some(label => query.startsWith(' where is' + label) || query.startsWith(' where is the' + label));
+    return [{ entry, passages: connected.slice(0, 2), matched, directLocation }];
   }).sort((a, b) => b.matched - a.matched || b.entry.name.length - a.entry.name.length).slice(0, 3);
 }
 
@@ -80,7 +82,7 @@ export async function companionEvidence(question, options, scripture) {
   for (const row of fetched.flat()) {
     if (row.content && includesPassage(options.scope, row)) rows.set(key(row.edition, row.passage_position), row);
   }
-  const companions = selected.flatMap(({ entry, passages }) => {
+  const companions = selected.flatMap(({ entry, passages, directLocation }) => {
     const anchors = passages.map(passage => key(passage.edition, passage.position)).filter(id => rows.has(id));
     if (!anchors.length) return [];
     return [{
@@ -91,6 +93,7 @@ export async function companionEvidence(question, options, scripture) {
       url: '/companions/index.html#' + entry.prefix + '-' + entry.id,
       location_source: entry.location_source?.startsWith('https://') ? entry.location_source : null,
       anchors,
+      directLocation,
     }];
   });
   return { passages: [...rows.values()], companions };

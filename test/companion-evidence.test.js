@@ -60,3 +60,15 @@ test('a companion citation requires a linked scripture citation on the same para
     assert.equal(rejected.citations.length, 1);
   }
 });
+
+test('direct location questions can display the linked guide note alongside a cited scripture answer', async () => {
+  const question = 'Where is Kurukṣetra, and why does it matter in the Bhagavad Gita?';
+  const { passages, companions } = await companionEvidence(question, open, [opening, another]);
+  const { evidence } = answerEvidence(passages, null, companions);
+  const options = { namedWorks: [gita], exactGroups: [], companions, comparison: false };
+  const direct = formatAnswer([{ text: 'The armies gather on the field of Kuru.', evidence: ['e1x1'] }], evidence, passages, options);
+  assert.match(direct.answer, /modern reference point for Kurukshetra in Haryana\. \[1\] \[2\]/);
+  assert.equal(direct.citations[1].directLocation, undefined);
+  const unlinked = formatAnswer([{ text: 'An unrelated reference.', evidence: ['e2x1'] }], evidence, passages, options);
+  assert.equal(unlinked.citations.length, 1);
+});
