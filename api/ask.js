@@ -6,7 +6,7 @@ import { allowed, lookup, nextNarrativePassages } from '../server/database.js';
 import { queryVector } from '../server/embedding.js';
 import { questionReferences } from '../server/question-references.js';
 import { directReferenceEvidence } from '../server/reference-evidence.js';
-import { overviewPassages, readingIntent, readingReferences } from '../server/reading-context.js';
+import { overviewPassages, readingApplication, readingIntent, readingReferences } from '../server/reading-context.js';
 import { includesPassage, matchVerses, matchWindows, sourceSelection } from '../server/sources.js';
 import { topicEvidence } from '../server/topic-evidence.js';
 
@@ -82,7 +82,7 @@ const companionInstructions = `A source marked companion is an editorial guide. 
 
 const readingGrounding = 'For in-scope reading questions, use disposition answer with up to four short paragraphs. Ground every textual, historical, and bibliographic statement in the supplied sources. In each paragraph, cite the exact supporting span IDs in the evidence field only. Name the source text for each teaching. Return insufficient with no paragraphs if no supplied source supports a relevant answer.';
 const readingInstructions = {
-  relevance: 'Choose up to three examples from different works where possible. Each paragraph cites one or two short spans from one passage. The app quotes the passage. In text, put only a single concrete action that illustrates the passage, written as an infinitive without "to" (for example "set a goal for the work you can control"). Do not summarize the scripture in text, predict benefits, or make factual claims about the present. The app labels the action as a possible modern application.',
+  relevance: 'Choose up to three passages that a reader could reflect on in daily life, from different works where possible. Each paragraph cites one or two short spans from one passage. The app quotes the passage and shows a suggested application when one is available. Leave the text field empty.',
   principles: 'Select up to three short, directly relevant teaching excerpts from different works where possible. In each paragraph, cite one or two short spans from a single passage. The app displays the exact quotations as examples of important teachings. Leave the text field empty.',
   schools: 'The supplied reference records are scholarly and institutional context. Use them to introduce the six classical Vedic schools as a traditional grouping when that evidence is available. When asked about apologists, give examples of influential interpreters and public teachers and explain their relationship to the texts. Distinguish Vedānta branches from the six-school grouping. Cite the reference for each detail. Do not rank individuals or invent schools, dates, or titles.',
   books: 'The supplied reference records describe books in a curated reading list. Recommend up to three relevant titles, one per paragraph, with author and a practical reason to choose each, citing its record. Prefer books that cover different selected texts for broad requests. For narrowing by text or period, use only matching entries. Do not claim that these are the latest releases, widely read, in stock, or objectively best.',
@@ -180,6 +180,7 @@ async function answer(question, passages, options) {
 
   const formatted = formatAnswer(paragraphs, evidence, passages, {
     ...options,
+    applicationFor: options.reading === 'relevance' ? readingApplication : undefined,
     comparison: !options.reading && (options.comparison || disposition === 'comparison'),
   });
   if (!formatted) {

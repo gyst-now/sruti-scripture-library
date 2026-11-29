@@ -62,6 +62,21 @@ const examples = [
   ['isha-upanishad', 'upanishads-muller-part-1', [2446]],
 ];
 
+const applications = new Map([
+  ['bhagavad-gita-besant-verse-numbered/94', 'set a goal for the care you put into a task even when the outcome is uncertain'],
+  ['bhagavad-gita-besant-verse-numbered/154', 'make time for a responsibility you have already accepted before taking on someone else’s'],
+  ['yoga-sutras-vivekananda/240', 'practice truthfulness by correcting an error you notice in your own public statement'],
+  ['upanishads-muller-part-2/100', 'use the chariot image to reflect on the different roles of attention, judgment, and the body when making a decision'],
+  ['upanishads-muller-part-2/101', 'notice which sights or sounds draw your attention during a routine task'],
+  ['upanishads-muller-part-1/864', 'try the saltwater experiment as a starting point for discussing the difference between what is present and what you can see'],
+  ['upanishads-muller-part-1/865', 'use the final exchange as a prompt to reflect on what you mean when you say “I”'],
+  ['upanishads-muller-part-1/2446', 'notice when comparison with someone else’s possessions is influencing a purchase'],
+]);
+
+export function readingApplication(passage) {
+  return applications.get(passage.edition + '/' + passage.passage_position);
+}
+
 export function readingIntent(question, namedWorks) {
   const plain = question.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   if (!namedWorks.length && !/\b(?:scriptures?|sacred texts?|hindu(?:ism)?|vedanta|upanishads?|vedas?|gita)\b/.test(plain)) return null;
