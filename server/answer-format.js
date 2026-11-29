@@ -143,16 +143,19 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
     checked.some((paragraph, index) => !paragraph.sources.some(source =>
       !checked.some((other, otherIndex) => otherIndex !== index && other.sources.includes(source)))) ||
     namedWorks.some(work => !ordinaryPassages.some(row => workKey(row) === work)))) return null;
-  // For a direct location question, a verified map note can supplement the answer
-  // when that answer already cites the note's linked passage.
+  // A directly requested note can supplement an answer that cites its linked passage.
+  const coveredCategories = new Set(contextual.flatMap(paragraph => paragraph.sources)
+    .filter(index => index >= passages.length).map(index => companions[index - passages.length].category));
   for (const [offset, companion] of companions.entries()) {
     const index = passages.length + offset;
-    if (!companion.directLocation || contextual.some(paragraph => paragraph.sources.includes(index))) continue;
+    if (!companion.directTopic || coveredCategories.has(companion.category)) continue;
     const linked = ordinaryPassages.find(row => companion.anchors.includes(row.edition + '/' + row.passage_position));
-    if (linked) contextual.push({
+    if (!linked) continue;
+    contextual.push({
       text: 'Context\n' + companion.content,
       sources: [passages.indexOf(linked), index],
     });
+    coveredCategories.add(companion.category);
   }
   checked.push(...contextual);
   const used = [...new Set(checked.flatMap(paragraph => paragraph.sources))];
@@ -164,7 +167,7 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
       sources.map(index => '[' + (used.indexOf(index) + 1) + ']').join(' ')).join('\n\n'),
     citations: used.map(index => {
       if (index < passages.length) return publicPassage(passages[index]);
-      const { anchors, directLocation, ...entry } = companions[index - passages.length];
+      const { anchors, directTopic, ...entry } = companions[index - passages.length];
       return { ...entry, kind: 'companion' };
     }),
   };

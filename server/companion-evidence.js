@@ -26,6 +26,15 @@ const intent = /\b(?:context|background|histor\w*|cultur\w*|archaeolog\w*|tradit
 const definition = /^\s*(?:what (?:is|are|was|were)|tell me about) (?:the (?:term|concept) )?/;
 const unrelated = /\b(?:hotels?|restaurants?|flights?|tickets?|weather|itinerar\w*|shopping|traffic|router|password|wifi|wi fi|stock price|opening hours|fuel price|population|mayor)\b/;
 
+function directlyAsked(query, entry, labels) {
+  if (entry.prefix === 'place') return Boolean(entry.location_source) &&
+    labels.some(label => query.startsWith(' where is' + label) || query.startsWith(' where is the' + label));
+  if (entry.prefix === 'character') return labels.some(label =>
+    query.startsWith(' who is' + label) || query.startsWith(' who was' + label));
+  return labels.some(label => query.startsWith(' define' + label) || query.startsWith(' what is' + label) ||
+    (query.startsWith(' what does' + label) && /\bmean\b/.test(query)));
+}
+
 function anchorWork(passage) {
   return passage.work === 'upanishads' ? passage.reference.split('.')[0] : passage.work;
 }
@@ -59,9 +68,8 @@ export function selectCompanions(question, { scope, namedWorks, exactGroups }) {
       (!namedWorks.length || namedWorks.includes(anchorWork(passage))) &&
       (!exactKeys.size || exactKeys.has(key(passage.edition, passage.position))));
     if (!connected.length) return [];
-    const directLocation = entry.prefix === 'place' && Boolean(entry.location_source) &&
-      [name, ...aliases].some(label => query.startsWith(' where is' + label) || query.startsWith(' where is the' + label));
-    return [{ entry, passages: connected.slice(0, 2), matched, directLocation }];
+    return [{ entry, passages: connected.slice(0, 2), matched,
+      directTopic: directlyAsked(query, entry, namedWorks.length ? [name, ...aliases] : [name]) }];
   }).sort((a, b) => b.matched - a.matched || b.entry.name.length - a.entry.name.length).slice(0, 3);
 }
 
@@ -82,7 +90,7 @@ export async function companionEvidence(question, options, scripture) {
   for (const row of fetched.flat()) {
     if (row.content && includesPassage(options.scope, row)) rows.set(key(row.edition, row.passage_position), row);
   }
-  const companions = selected.flatMap(({ entry, passages, directLocation }) => {
+  const companions = selected.flatMap(({ entry, passages, directTopic }) => {
     const anchors = passages.map(passage => key(passage.edition, passage.position)).filter(id => rows.has(id));
     if (!anchors.length) return [];
     return [{
@@ -93,7 +101,7 @@ export async function companionEvidence(question, options, scripture) {
       url: '/companions/index.html#' + entry.prefix + '-' + entry.id,
       location_source: entry.location_source?.startsWith('https://') ? entry.location_source : null,
       anchors,
-      directLocation,
+      directTopic,
     }];
   });
   return { passages: [...rows.values()], companions };

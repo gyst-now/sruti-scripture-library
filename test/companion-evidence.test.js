@@ -68,7 +68,16 @@ test('direct location questions can display the linked guide note alongside a ci
   const options = { namedWorks: [gita], exactGroups: [], companions, comparison: false };
   const direct = formatAnswer([{ text: 'The armies gather on the field of Kuru.', evidence: ['e1x1'] }], evidence, passages, options);
   assert.match(direct.answer, /modern reference point for Kurukshetra in Haryana\. \[1\] \[2\]/);
-  assert.equal(direct.citations[1].directLocation, undefined);
+  assert.equal(direct.citations[1].directTopic, undefined);
   const unlinked = formatAnswer([{ text: 'An unrelated reference.', evidence: ['e2x1'] }], evidence, passages, options);
   assert.equal(unlinked.citations.length, 1);
+});
+
+test('direct definitions and character questions identify the requested guide', () => {
+  for (const [question, id] of [
+    ['What does dharma mean in the Bhagavad Gita?', 'dharma'],
+    ['Who is Arjuna in the Bhagavad Gita?', 'arjuna'],
+  ]) {
+    assert.ok(selectCompanions(question, open).some(candidate => candidate.entry.id === id && candidate.directTopic));
+  }
 });
