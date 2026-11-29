@@ -112,8 +112,9 @@ export async function companionEvidence(question, options, scripture) {
     }];
   });
   const target = links.get(discipleship);
-  const relationshipPassage = selected.some(item => item.relationshipAnchor) && target
+  const candidate = selected.some(item => item.relationshipAnchor) && target
     ? rows.get(key(target.edition, target.position))
     : null;
+  const relationshipPassage = /\bI am thy disciple\b[^.!?]*\bteach me\b/i.test(candidate?.content ?? '') ? candidate : null;
   return { passages: [...rows.values()], companions, relationshipPassage };
 }

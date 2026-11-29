@@ -90,7 +90,7 @@ test('Krishna and Arjuna’s relationship uses the shared evidence in Gita 2.7',
   assert.deepEqual(expected.map(({ entry }) => entry.id).sort(), ['arjuna', 'krishna']);
   assert.ok(expected.every(row => row.passages.length === 1 && row.passages[0].reference === section));
   const source = expected[0].passages[0];
-  const row = passage(section, source.position, 'I am Thy disciple. Teach me.');
+  const row = passage(section, source.position, 'I am Thy disciple, suppliant to Thee; teach me.');
   const result = await companionEvidence(question, open, [row]);
   assert.equal(result.relationshipPassage, row);
   const { evidence } = answerEvidence(result.passages, row, result.companions);

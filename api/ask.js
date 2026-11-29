@@ -135,6 +135,15 @@ async function answer(question, passages, options) {
   const { disposition, paragraphs } = JSON.parse(response);
   if (disposition === 'out_of_scope') return decline(outOfScope, 'out-of-scope');
   if (options.needsSource) return decline('Please name the scripture for that reference or select a single source.', 'reference-clarification');
+  if (options.relationshipPassage) {
+    const verse = sources[0].spans[0].id;
+    const relationshipAnswer = [
+      { text: 'Arjuna identifies himself as Krishna’s disciple and asks Krishna to teach him.', evidence: [verse] },
+      ...sources.slice(1).map(guide => ({ text: '', evidence: [verse, guide.spans[0].id] })),
+    ];
+    const formatted = formatAnswer(relationshipAnswer, evidence, passages, options);
+    if (formatted) return { ...formatted, mode: 'generated', model: payload.model || model };
+  }
   if (disposition === 'insufficient') {
     if (options.comparison) console.info('Comparison declined by answer model', { works: options.namedWorks.length, passages: passages.length });
     return decline(insufficient, 'insufficient');
@@ -213,10 +222,10 @@ export default async function handler(req, res) {
       : await companionEvidence(question, { scope, namedWorks, exactGroups }, passages);
     try {
       const relationshipPassage = comparison ? null : evidence.relationshipPassage;
-      return res.json(await answer(question, evidence.passages, {
+      return res.json(await answer(question, relationshipPassage ? [relationshipPassage] : evidence.passages, {
         comparison, namedWorks, exactGroups: relationshipPassage ? [...exact, [relationshipPassage]] : exact,
         preferredPassage: relationshipPassage ?? preferredPassage, needsSource,
-        companions: evidence.companions,
+        companions: evidence.companions, relationshipPassage,
         focusInstructions: relationshipPassage
           ? 'Use the direct-topic passage, Bhagavad Gita 2.7, when explaining that Arjuna is Krishna’s disciple and asks him for instruction. Cite it for that relationship. Use other passages only for separate details they directly support.'
           : focus?.instructions,

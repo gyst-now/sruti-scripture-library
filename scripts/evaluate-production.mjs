@@ -87,6 +87,12 @@ function checkContext(expectation, result, anchors) {
   if (expectation.locationSource && !guides.some(row => row.location_source?.startsWith('https://'))) {
     failures.push('Expected the map entry’s location source');
   }
+  if (expectation.linkedVerse && !result.answer?.split('\n\n').some(text =>
+    /\bArjuna\b.*\bKrishna\b.*\bdisciple\b.*\bteach\b/i.test(text) &&
+    [...text.matchAll(/\[(\d+)\]/g)].some(([, number]) => {
+      const row = citations[Number(number) - 1];
+      return row?.work === 'bhagavad-gita' && row.verse_ref === expectation.linkedVerse;
+    }))) failures.push('Expected the teacher–student relationship with its verse citation');
   for (const guide of guides) {
     const marker = '[' + (citations.indexOf(guide) + 1) + ']';
     const paragraph = result.answer?.split('\n\n').find(text => text.includes(marker));
