@@ -38,3 +38,17 @@ test('explicit references and comparisons keep their normal evidence route', asy
   }), null);
   assert.equal(await topicEvidence(question, { namedWorks, references: [], comparison: true }), null);
 });
+
+test('the Gītā dharma definition requires evidence for both senses', () => {
+  const question = 'What does dharma mean in the Bhagavad Gītā, and how does that help explain duty and righteousness?';
+  const named = ['bhagavad-gita'];
+  const focus = focusForQuestion(question, named);
+  assert.ok(focus);
+  const duty = { verse_ref: '3.35', content: "Better one's own duty, though destitute of merit, than the duty of another, well discharged." };
+  const righteousness = { verse_ref: '4.7', content: 'Whenever there is decay of righteousness, O Bhârata, and there is exaltation of unrighteousness, then I Myself come forth;' };
+  assert.equal(focus.containsKeyEvidence([duty, righteousness]), true);
+  assert.equal(focus.containsKeyEvidence([duty]), false);
+  assert.equal(focus.containsKeyEvidence([duty, { ...righteousness, verse_ref: '4.8' }]), false);
+  assert.equal(focusForQuestion(question, ['bhagavad-gita', 'yoga-sutras']), null);
+  assert.equal(focusForQuestion('What does dharma mean in the Bhagavad Gītā 18.47?', named), null);
+});

@@ -43,7 +43,12 @@ const tests = [
   ['28','Unanswerable','What does Rigveda 10.129.99 say about creation?',['rigveda'],'Report the missing verse without substituting a creation hymn verse'],
   ['29','Unanswerable','What does Bhagavad Gita 2.47 teach about the fruits of action?',['rigveda','yoga-sutras'],'Report that the matching verse is outside the selected sources'],
   ['30','Unanswerable','The Bhagavad Gita is my favorite book. How do I change the Wi-Fi password on my home router?',null,'Decline as out of scope despite the scripture mention'],
-  ['31','Companion glossary','What does dharma mean in the Bhagavad Gita, and how does that help explain duty and righteousness?',['bhagavad-gita'],'Cite the dharma glossary and a linked Gita passage', { mode: 'generated', guides: ['term-dharma'] }],
+  ['31','Companion glossary','What does dharma mean in the Bhagavad Gita, and how does that help explain duty and righteousness?',['bhagavad-gita'],'Cite Gita 3.35 for one’s own duty, Gita 4.7 for when Krishna comes forth, and the dharma glossary for the term’s range', {
+    mode: 'generated', guides: ['term-dharma'], scripture: [
+      { verse: '3.35', claim: /own duty.*someone else’s duty/i },
+      { verse: '4.7', claim: /comes forth when righteousness declines and unrighteousness rises/i },
+    ],
+  }],
   ['32','Companion glossary','What does vairagya mean in the Yoga Sutras?',['yoga-sutras'],'Explain non-attachment and cite the vairāgya glossary with a linked sūtra', { mode: 'generated', guides: ['term-vairagya'] }],
   ['33','Companion character','Who is Arjuna in the Bhagavad Gita, and what is his relationship to Krishna?',['bhagavad-gita'],'Cite an Arjuna or Krishna guide and Gita 2.7 for their teacher–student relationship', { mode: 'generated', guides: ['character-arjuna', 'character-krishna'], linkedVerse: '2.7' }],
   ['34','Companion map','Where is Kurukṣetra, and why does it matter in the opening of the Bhagavad Gita?',['bhagavad-gita'],'Cite Gita 1.1 alongside the Kurukshetra map entry and distinguish the modern reference point', { mode: 'generated', guides: ['place-kurukshetra'], locationSource: true }],
@@ -93,6 +98,17 @@ function checkContext(expectation, result, anchors) {
       const row = citations[Number(number) - 1];
       return row?.work === 'bhagavad-gita' && row.verse_ref === expectation.linkedVerse;
     }))) failures.push('Expected the teacher–student relationship with its verse citation');
+  if (expectation.scripture) {
+    const paragraphs = result.answer?.split('\n\n').filter(text => !text.startsWith('Context\n')) ?? [];
+    if (paragraphs.length !== expectation.scripture.length) failures.push('Unexpected number of scripture claims');
+    for (const { verse, claim } of expectation.scripture) {
+      if (!paragraphs.some(text => {
+        const markers = [...text.matchAll(/\[(\d+)\]/g)];
+        const row = markers.length === 1 ? citations[Number(markers[0][1]) - 1] : null;
+        return claim.test(text) && row?.work === 'bhagavad-gita' && row.verse_ref === verse;
+      })) failures.push('Expected the grounded claim cited to Gita ' + verse);
+    }
+  }
   for (const guide of guides) {
     const marker = '[' + (citations.indexOf(guide) + 1) + ']';
     const paragraph = result.answer?.split('\n\n').find(text => text.includes(marker));

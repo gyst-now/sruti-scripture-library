@@ -135,6 +135,20 @@ async function answer(question, passages, options) {
   const { disposition, paragraphs } = JSON.parse(response);
   if (disposition === 'out_of_scope') return decline(outOfScope, 'out-of-scope');
   if (options.needsSource) return decline('Please name the scripture for that reference or select a single source.', 'reference-clarification');
+  if (options.focus?.claims) {
+    const grounded = options.focus.claims.map(({ reference, text, evidence: wording }) => ({
+      text,
+      evidence: sources.find(source => source.reference === reference)?.spans
+        .filter(span => wording.test(span.text)).map(span => span.id) ?? [],
+    }));
+    const guideIndex = options.companions.findIndex(guide => guide.url === options.focus.guide);
+    const guide = guideIndex < 0 ? null : sources[passages.length + guideIndex];
+    const linked = guide?.linkedEvidence.find(id => grounded.some(item => item.evidence.includes(id)));
+    if (linked) grounded.push({ text: '', evidence: [linked, guide.spans[0].id] });
+    const formatted = formatAnswer(grounded, evidence, passages, options);
+    return formatted ? { ...formatted, mode: 'generated', model: payload.model || model }
+      : decline(insufficient, 'insufficient');
+  }
   if (options.relationshipPassage) {
     const verse = sources[0].spans[0].id;
     const relationshipAnswer = [
@@ -235,7 +249,7 @@ export default async function handler(req, res) {
       return res.json(await answer(question, relationshipPassage ? [relationshipPassage] : evidence.passages, {
         comparison, namedWorks, exactGroups: relationshipPassage ? [...exact, [relationshipPassage]] : exact,
         preferredPassage: relationshipPassage ?? preferredPassage, needsSource,
-        companions: evidence.companions, relationshipPassage,
+        companions: evidence.companions, relationshipPassage, focus,
         focusInstructions: relationshipPassage
           ? 'Use the direct-topic passage, Bhagavad Gita 2.7, when explaining that Arjuna is Krishna’s disciple and asks him for instruction. Cite it for that relationship. Use other passages only for separate details they directly support.'
           : focus?.instructions,
