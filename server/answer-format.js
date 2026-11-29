@@ -108,7 +108,7 @@ function comparisonBlocks(paragraphs, evidence, passages, namedWorks, preferredP
   return [...groups.values()].map(items => comparisonBlock(items, passages)).filter(Boolean);
 }
 
-export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups, preferredPassage, companions = [] }) {
+export function formatAnswer(paragraphs, evidence, passages, { comparison, namedWorks, exactGroups, preferredPassage, companions = [], reading }) {
   if (!Array.isArray(paragraphs) || !paragraphs.length || paragraphs.length > 4) return null;
   const ordinary = [];
   const contextual = [];
@@ -124,6 +124,21 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
     }
     const sources = [...new Set(items.map(item => item.index))];
     if (!companionItems.length) {
+      if (reading === 'principles' || reading === 'relevance') {
+        if (sources.length !== 1 || sources[0] >= passages.length || items.length > 2 ||
+            ordinary.some(block => block.sources.includes(sources[0]))) continue;
+        const quoted = comparisonBlock(items, passages);
+        if (!quoted) continue;
+        if (reading === 'relevance') {
+          const application = citationFreeText(paragraph.text);
+          if (!application) continue;
+          quoted.text += '\nOne possible application today is to ' + application[0].toLowerCase() +
+            application.slice(1).replace(/[.!?]+$/, '') + '.';
+        }
+        ordinary.push(quoted);
+        if (ordinary.length === 3) break;
+        continue;
+      }
       const text = citationFreeText(paragraph.text);
       if (!text) return null;
       ordinary.push({ text, sources });
