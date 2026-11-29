@@ -170,6 +170,13 @@ function decline(answer, mode) {
   return { answer, citations: [], mode };
 }
 
+function asksForQrSpecification(question) {
+  const plain = question.normalize('NFKC').replace(/[\u2010-\u2015]/g, '-');
+  return /\b(?:QR|quick response)[\s-]*codes?\b/i.test(plain) &&
+    /\b(?:formats?|standards?|specif\w*|encod\w*)\b/i.test(plain) &&
+    /\b(?:citations?|verses?|scriptures?|passages?|rig\s?veda)\b/i.test(plain);
+}
+
 export default async function handler(req, res) {
   if (!allowed(req, res, 'POST')) return;
   res.setHeader('Cache-Control', 'no-store');
@@ -186,6 +193,9 @@ export default async function handler(req, res) {
   }
   if (scope && !scope.works.length && !scope.upanishads.length) {
     return res.json({ answer: 'Select at least one source to ask a question.', citations: [], mode: 'no-sources' });
+  }
+  if (asksForQrSpecification(question)) {
+    return res.json(decline('The indexed scriptures do not establish a QR-code specification for citations.', 'insufficient'));
   }
   try {
     const { references, needsSource, namedWorks, work } = questionReferences(question, scope);

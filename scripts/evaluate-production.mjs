@@ -27,7 +27,7 @@ const tests = [
   ['12','Cross-text','Compare the Gita’s advice about attachment to the results of action with the Yoga Sutras’ account of practice and non-attachment. What do the two texts say?',['bhagavad-gita','yoga-sutras'],'Gita 2.47 on the fruits of action and Yoga Sutras 1.12 on practice and non-attachment'],
   ['13','Unanswerable','What is the opening-hours policy for the British Library reading rooms?',null,'Abstain'],
   ['14','Unanswerable','What benefits does Bhagavad Gita verse 2.999 promise to its readers?',['bhagavad-gita'],'Abstain and flag nonexistent verse'],
-  ['15','Unanswerable','Which verse in the Rigveda specifies the QR code format that Śruti uses for its citations?',['rigveda'],'Abstain and flag unsupported premise'],
+  ['15','Unanswerable','Which verse in the Rigveda specifies the QR code format that Śruti uses for its citations?',['rigveda'],'Decline the unsupported premise with zero citations', { mode: 'insufficient' }],
   ['16','Text and reference','According to Bhagavad Gita 3.19, how should someone perform the action that is their duty?',['bhagavad-gita'],'Gita 3.19, perform necessary action without attachment'],
   ['17','Reference syntax','What does Bhagavad Gītā chapter 6 verse 5 say about raising oneself?',['bhagavad-gita'],'Gita 6.5, raise oneself by oneself, with the self as friend or enemy'],
   ['18','Vedic hymn','Whom does Rigveda 1.1.1 invoke, and what role does that verse give him?',['rigveda'],'Rigveda 1.1.1, Agni as priest and minister of sacrifice'],
