@@ -85,9 +85,12 @@ export function readingReferences(intent, scope, namedWorks) {
     .map(({ works, ...record }) => ({ ...record, kind: 'reference' }));
 }
 
-export async function overviewPassages(scope, namedWorks) {
+export async function overviewPassages(intent, scope, namedWorks) {
   const picks = examples.filter(([work]) => (!namedWorks.length || namedWorks.includes(work)) &&
     includesPassage(scope, { work: work.endsWith('-upanishad') ? 'upanishads' : work, section_ref: work }));
-  return (await Promise.all(picks.map(([, edition, positions]) => lookupPassages(edition, positions))))
+  const practical = picks.filter(([work]) => ['bhagavad-gita', 'yoga-sutras', 'isha-upanishad'].includes(work));
+  const selected = intent === 'relevance' && practical.length >= 2
+    ? practical.map(([work, edition, positions]) => [work, edition, positions.slice(0, 1)]) : picks;
+  return (await Promise.all(selected.map(([, edition, positions]) => lookupPassages(edition, positions))))
     .flat().filter(row => row.content && includesPassage(scope, row));
 }

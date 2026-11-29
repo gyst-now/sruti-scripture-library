@@ -82,8 +82,8 @@ const companionInstructions = `A source marked companion is an editorial guide. 
 
 const readingGrounding = 'For in-scope reading questions, use disposition answer with up to four short paragraphs. Ground every textual, historical, and bibliographic statement in the supplied sources. In each paragraph, cite the exact supporting span IDs in the evidence field only. Name the source text for each teaching. Return insufficient with no paragraphs if no supplied source supports a relevant answer.';
 const readingInstructions = {
-  relevance: 'Choose two or three passages if supported, from different works where possible. Each paragraph must have two parts. First say what the cited passage teaches. Then begin a new sentence with "One possible application today is" and give a specific example of applying that teaching to a modern situation. The example is your suggested use for the reader. Do not claim a universal ranking, measured impact, or a historical intention about present-day life.',
-  principles: 'A reader asking about key principles wants an introduction. Give two or three distinct teachings if supported, each attributed to its own text and supported by a passage from it. Present them as examples from the selected texts. Avoid ranking them or treating them as beliefs shared by all scriptures.',
+  relevance: 'Choose up to three examples from different works where possible. Each paragraph has two sentences. In the first, describe one specific point the cited passage states. In the second, begin with "One possible application today is" and give a concrete action a reader could try. Do not predict benefits from that action or add claims about health, well-being, performance, or historical intention. These are examples of relevance and have no universal ranking.',
+  principles: 'Give two or three distinct teachings if supported. Each paragraph names one work and reports a specific point made in the passage it cites. Avoid broad characterizations of a collection and avoid merging different works into one teaching. These are examples from the selected texts.',
   schools: 'The supplied reference records are scholarly and institutional context. Use them to introduce the six classical Vedic schools as a traditional grouping when that evidence is available. When asked about apologists, give examples of influential interpreters and public teachers and explain their relationship to the texts. Distinguish Vedānta branches from the six-school grouping. Cite the reference for each detail. Do not rank individuals or invent schools, dates, or titles.',
   books: 'The supplied reference records describe books in a curated reading list. Recommend up to three relevant titles, one per paragraph, with author and a practical reason to choose each, citing its record. Prefer books that cover different selected texts for broad requests. For narrowing by text or period, use only matching entries. Do not claim that these are the latest releases, widely read, in stock, or objectively best.',
 };
@@ -253,7 +253,7 @@ export default async function handler(req, res) {
     const seeds = preferredPassage ? [...exact, [preferredPassage]] : exact;
     const focus = needsSource || direct.length || reading ? null
       : await topicEvidence(question, { scope, namedWorks, references, comparison });
-    const examples = reading && !referenceReading ? await overviewPassages(scope, namedWorks) : [];
+    const examples = reading && !referenceReading ? await overviewPassages(reading, scope, namedWorks) : [];
     const passages = needsSource || referenceReading ? [] : direct.length ? direct
       : focus?.rows ?? (examples.length ? examples : await retrieve(question, scope, work, seeds, namedWorks));
     const companions = referenceReading ? readingReferences(reading, scope, namedWorks) : [];
