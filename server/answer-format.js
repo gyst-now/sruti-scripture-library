@@ -49,11 +49,11 @@ export function answerEvidence(passages, preferredPassage, companions = []) {
     const id = 'e' + (index + 1) + 'x1';
     evidence.set(id, { text: companion.content, index });
     sources.push({
-      kind: 'companion',
+      kind: companion.kind ?? 'companion',
       title: companion.title,
       category: companion.category,
       association: companion.association,
-      linkedEvidence: passages.flatMap((row, index) => companion.anchors.includes(row.edition + '/' + row.passage_position)
+      linkedEvidence: passages.flatMap((row, index) => companion.anchors?.includes(row.edition + '/' + row.passage_position)
         ? sources[index].spans.map(span => span.id) : []),
       spans: [{ id, text: companion.content }],
     });
@@ -116,7 +116,8 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
     if (!Array.isArray(paragraph?.evidence) || !paragraph.evidence.length) return null;
     const items = [...new Set(paragraph.evidence)].map(id => evidence.get(id));
     if (items.some(item => !item)) return null;
-    const companionItems = items.filter(item => item.index >= passages.length);
+    const companionItems = items.filter(item => item.index >= passages.length &&
+      companions[item.index - passages.length].kind !== 'reference');
     if (!companionItems.length && comparison) {
       ordinary.push(paragraph);
       continue;
@@ -171,7 +172,7 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
     citations: used.map(index => {
       if (index < passages.length) return publicPassage(passages[index]);
       const { anchors, directTopic, ...entry } = companions[index - passages.length];
-      return { ...entry, kind: 'companion' };
+      return { ...entry, kind: entry.kind ?? 'companion' };
     }),
   };
 }

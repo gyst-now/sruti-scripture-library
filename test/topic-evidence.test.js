@@ -19,10 +19,10 @@ test('the salt lesson requires the passage that states the analogy', () => {
 test('the Hanumān evidence must be from the summit episode', () => {
   const focus = focusForQuestion('Why did Hanumān carry the mountain to bring back the healing herbs?', []);
   assert.ok(focus);
-  const episodeStart = { passage_position: 3010, content: 'Then to his side Hanúmán came.' };
+  const episodeStart = { passage_position: 3010, content: 'Save Raghu’s noble sons. To far Himálaya’s summits flee.' };
   assert.equal(focus.containsKeyEvidence([episodeStart, {
     passage_position: 3013,
-    content: 'They hid them from his eager eyes. And from the trembling mountain rent\nHis huge head with the life it bore.',
+    content: 'They hid them from his eager eyes. And from the trembling mountain rent\nHis huge head with the life it bore. His burthen through the air conveyed.',
   }]), true);
   assert.equal(focus.containsKeyEvidence([episodeStart, {
     passage_position: 3013, content: 'From its broad base the mount he tore.',

@@ -6,6 +6,7 @@ import { allowed, lookup, nextNarrativePassages } from '../server/database.js';
 import { queryVector } from '../server/embedding.js';
 import { questionReferences } from '../server/question-references.js';
 import { directReferenceEvidence } from '../server/reference-evidence.js';
+import { overviewPassages, readingIntent, readingReferences } from '../server/reading-context.js';
 import { includesPassage, matchVerses, matchWindows, sourceSelection } from '../server/sources.js';
 import { topicEvidence } from '../server/topic-evidence.js';
 
@@ -78,6 +79,13 @@ Use the comparison disposition when comparison is requested, including implied r
 
 const companionInstructions = `A source marked companion is an editorial guide. Select it only if it directly helps explain the linked scripture in this question. Put the companion's evidence ID and an ID from its linkedEvidence list in a separate paragraph with an empty text field. The app displays the verified guide entry as context. Keep ordinary answer paragraphs grounded in scripture evidence. Character guides and glossaries summarize the passages. A modern map pin or traditional association does not establish that a narrative happened there or when it happened. If the reader asks for dates, archaeological evidence, or other background the records do not establish, say what is missing. Unrelated requests remain out of scope even if they name scripture or a linked place.`;
 
+const readingInstructions = {
+  relevance: 'A reader asking about relevance today wants a small, cited selection. Give two or three examples if supported. In each paragraph, state what the passage teaches and then suggest a specific modern use, explicitly framed as one possible application. Do not claim a universal ranking, measured impact, or a historical intention about present-day life.',
+  principles: 'A reader asking about key principles wants an introduction. Give two or three distinct teachings if supported, each attributed to its own text and supported by a passage from it. Present them as examples from the selected texts. Avoid ranking them or treating them as beliefs shared by all scriptures.',
+  schools: 'The supplied reference records are scholarly and institutional context. Use them to introduce the six classical Vedic schools as a traditional grouping when that evidence is available. When asked about apologists, give examples of influential interpreters and public teachers and explain their relationship to the texts. Distinguish Vedānta branches from the six-school grouping. Cite the reference for each detail. Do not rank individuals or invent schools, dates, or titles.',
+  books: 'The supplied reference records describe books in a curated reading list. Recommend up to three relevant titles, one per paragraph, with author and a practical reason to choose each, citing its record. Prefer books that cover different selected texts for broad requests. For narrowing by text or period, use only matching entries. Do not claim that these are the latest releases, widely read, in stock, or objectively best.',
+};
+
 async function answer(question, passages, options) {
   const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY;
   const direct = !process.env.AI_GATEWAY_API_KEY && Boolean(process.env.OPENAI_API_KEY);
@@ -85,7 +93,8 @@ async function answer(question, passages, options) {
   const token = apiKey || await getVercelOidcToken();
   const url = direct ? 'https://api.openai.com/v1/chat/completions' : 'https://ai-gateway.vercel.sh/v1/chat/completions';
   const { sources, evidence } = answerEvidence(passages, options.preferredPassage, options.companions);
-  const system = [instructions, options.focusInstructions, options.companions?.length ? companionInstructions : null]
+  const system = [instructions, readingInstructions[options.reading], options.focusInstructions,
+    options.companions.some(source => source.kind !== 'reference') ? companionInstructions : null]
     .filter(Boolean).join('\n');
   const result = await fetch(url, {
     method: 'POST',
@@ -136,11 +145,11 @@ async function answer(question, passages, options) {
   if (disposition === 'out_of_scope') return decline(outOfScope, 'out-of-scope');
   if (options.needsSource) return decline('Please name the scripture for that reference or select a single source.', 'reference-clarification');
   if (options.focus?.claims) {
-    const grounded = options.focus.claims.map(({ reference, text, evidence: wording }) => ({
-      text,
-      evidence: sources.find(source => source.reference === reference)?.spans
-        .filter(span => wording.test(span.text)).map(span => span.id) ?? [],
-    }));
+    const grounded = options.focus.claims.map(({ reference, position, text, evidence: wording }) => {
+      const row = options.focus.rows.find(row => (position ? row.passage_position === position : row.verse_ref === reference) &&
+        wording.test(row.content));
+      return { text, evidence: sources[passages.indexOf(row)]?.spans.map(span => span.id) ?? [] };
+    });
     const guideIndex = options.companions.findIndex(guide => guide.url === options.focus.guide);
     const guide = guideIndex < 0 ? null : sources[passages.length + guideIndex];
     const linked = guide?.linkedEvidence.find(id => grounded.some(item => item.evidence.includes(id)));
@@ -168,7 +177,7 @@ async function answer(question, passages, options) {
 
   const formatted = formatAnswer(paragraphs, evidence, passages, {
     ...options,
-    comparison: options.comparison || disposition === 'comparison',
+    comparison: !options.reading && (options.comparison || disposition === 'comparison'),
   });
   if (!formatted) {
     if (options.comparison) console.info('Comparison declined by evidence validation', {
@@ -230,26 +239,32 @@ export default async function handler(req, res) {
       const labels = excluded.map(group => group.reference.label).join(', ');
       return res.json(decline('Select the corresponding source to ask about ' + labels + '.', 'reference-outside-selection'));
     }
-    const comparison = comparisonRequested(question, namedWorks);
+    const reading = references.length || needsSource ? null : readingIntent(question, namedWorks);
+    const referenceReading = reading === 'schools' || reading === 'books';
+    const comparison = !reading && comparisonRequested(question, namedWorks);
     const anchor = comparison ? comparisonAnchor(question, namedWorks, references) : null;
     const preferredPassage = anchor && (await lookup(anchor.work, anchor.ref, null))
       .find(row => row.verse_ref === anchor.ref && row.content && includesPassage(scope, row));
     const exact = exactGroups.map(group => group.selected);
     const direct = comparison ? [] : directReferenceEvidence(question, exactGroups);
     const seeds = preferredPassage ? [...exact, [preferredPassage]] : exact;
-    const focus = needsSource || direct.length ? null
+    const focus = needsSource || direct.length || reading ? null
       : await topicEvidence(question, { scope, namedWorks, references, comparison });
-    const passages = needsSource ? [] : direct.length
-      ? direct
-      : focus?.rows ?? await retrieve(question, scope, work, seeds, namedWorks);
-    const evidence = needsSource ? { passages, companions: [] }
+    const examples = reading && !referenceReading ? await overviewPassages(scope, namedWorks) : [];
+    const passages = needsSource || referenceReading ? [] : direct.length ? direct
+      : focus?.rows ?? (examples.length ? examples : await retrieve(question, scope, work, seeds, namedWorks));
+    const companions = referenceReading ? readingReferences(reading, scope, namedWorks) : [];
+    if (referenceReading && !companions.length) {
+      return res.json(decline('Śruti has no verified reading references for those selected texts yet.', 'insufficient'));
+    }
+    const evidence = needsSource || reading ? { passages, companions }
       : await companionEvidence(question, { scope, namedWorks, exactGroups }, passages);
     try {
       const relationshipPassage = comparison ? null : evidence.relationshipPassage;
       return res.json(await answer(question, relationshipPassage ? [relationshipPassage] : evidence.passages, {
         comparison, namedWorks, exactGroups: relationshipPassage ? [...exact, [relationshipPassage]] : exact,
         preferredPassage: relationshipPassage ?? preferredPassage, needsSource,
-        companions: evidence.companions, relationshipPassage, focus,
+        companions: evidence.companions, relationshipPassage, focus, reading,
         focusInstructions: relationshipPassage
           ? 'Use the direct-topic passage, Bhagavad Gita 2.7, when explaining that Arjuna is Krishna’s disciple and asks him for instruction. Cite it for that relationship. Use other passages only for separate details they directly support.'
           : focus?.instructions,

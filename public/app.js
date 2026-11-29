@@ -268,9 +268,10 @@ function renderCompanion(row, index) {
   const card = node('details');
   card.id = 'source-' + index;
   card.append(node('summary', '[' + index + '] ' + row.title + ' · ' + row.category));
-  card.append(node('p', row.association ? 'Companion context · ' + row.association : 'Companion context', 'source-meta'));
+  card.append(node('p', row.kind === 'reference' ? 'External reference'
+    : row.association ? 'Companion context · ' + row.association : 'Companion context', 'source-meta'));
   card.append(node('p', row.content));
-  const guide = node('a', 'Open companion entry');
+  const guide = node('a', row.kind === 'reference' ? 'Open source' : 'Open companion entry');
   guide.href = row.url;
   card.append(guide);
   if (row.location_source) {
@@ -302,7 +303,7 @@ function renderAnswer(data) {
   if (data.model) results.append(node('p', 'Answer model ' + data.model, 'source-meta'));
   if (data.citations.length) {
     const citations = node('div', null, 'citations');
-    data.citations.forEach((row, index) => citations.append(row.kind === 'companion'
+    data.citations.forEach((row, index) => citations.append(row.kind === 'companion' || row.kind === 'reference'
       ? renderCompanion(row, index + 1) : renderPassage(row, index + 1, false)));
     results.append(citations);
   }
