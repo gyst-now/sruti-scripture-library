@@ -2,7 +2,7 @@ import { lookupPassages } from './database.js';
 import { includesPassage } from './sources.js';
 
 const vedanta = ['bhagavad-gita', 'brahma-sutras', 'upanishads'];
-const vedic = [...vedanta, 'rigveda', 'samaveda', 'yajurveda', 'atharvaveda', 'yoga-sutras'];
+const vedic = [...vedanta, 'rigveda', 'samaveda', 'white-yajurveda', 'black-yajurveda', 'atharvaveda', 'yoga-sutras'];
 const schools = [
   {
     works: vedic, title: 'The six Vedic schools', category: 'Academic reference',
