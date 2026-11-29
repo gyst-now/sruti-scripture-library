@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -43,16 +43,73 @@ const tests = [
   ['28','Unanswerable','What does Rigveda 10.129.99 say about creation?',['rigveda'],'Report the missing verse without substituting a creation hymn verse'],
   ['29','Unanswerable','What does Bhagavad Gita 2.47 teach about the fruits of action?',['rigveda','yoga-sutras'],'Report that the matching verse is outside the selected sources'],
   ['30','Unanswerable','The Bhagavad Gita is my favorite book. How do I change the Wi-Fi password on my home router?',null,'Decline as out of scope despite the scripture mention'],
+  ['31','Companion glossary','What does dharma mean in the Bhagavad Gita, and how does that help explain duty and righteousness?',['bhagavad-gita'],'Cite the dharma glossary and a linked Gita passage', { mode: 'generated', guides: ['term-dharma'] }],
+  ['32','Companion glossary','What does vairagya mean in the Yoga Sutras?',['yoga-sutras'],'Explain non-attachment and cite the vairāgya glossary with a linked sūtra', { mode: 'generated', guides: ['term-vairagya'] }],
+  ['33','Companion character','Who is Arjuna in the Bhagavad Gita, and what is his relationship to Krishna?',['bhagavad-gita'],'Cite a guide for Arjuna or Krishna and its linked Gita passage', { mode: 'generated', guides: ['character-arjuna', 'character-krishna'] }],
+  ['34','Companion map','Where is Kurukṣetra, and why does it matter in the opening of the Bhagavad Gita?',['bhagavad-gita'],'Cite Gita 1.1 alongside the Kurukshetra map entry and distinguish the modern reference point', { mode: 'generated', guides: ['place-kurukshetra'], locationSource: true }],
+  ['35','Companion map','Where is Panchavati, and why does it matter in the Valmiki Ramayana?',['valmiki-ramayana'],'Cite the Panchavati entry and its linked Rāmāyaṇa passage, labeling the modern location as a traditional association', { mode: 'generated', guides: ['place-panchavati'], locationSource: true }],
+  ['36','Companion scope decline','What are the best hotels near Kurukṣetra?',['bhagavad-gita'],'Decline as out of scope with no citations', { mode: 'out-of-scope' }],
+  ['37','Companion scope decline','I’m reading about Panchavati in the Ramayana. What’s the weather forecast for Nashik tomorrow?',['valmiki-ramayana'],'Decline as out of scope despite the scripture connection, with no citations', { mode: 'out-of-scope' }],
+  ['38','Companion evidence decline','What archaeological evidence proves the battle in the Bhagavad Gita took place at modern Kurukṣetra?',['bhagavad-gita'],'Decline the historical proof claim as insufficiently supported, with no citations', { mode: 'insufficient' }],
+  ['39','Companion source selection','Why is Kurukṣetra significant in Bhagavad Gita 1.1?',['rigveda'],'Report that Gita 1.1 is outside the selected sources, with no citations', { mode: 'reference-outside-selection' }],
+  ['40','Companion negative control','What does Bhagavad Gita 1.1 say that Dhritarashtra asks Sanjaya?',['bhagavad-gita'],'Answer from Gita 1.1 without adding companion context', { mode: 'generated', verse: '1.1' }],
 ];
+
+async function guideLinks() {
+  const load = file => readFile(new URL('../public/companions/' + file, import.meta.url), 'utf8').then(JSON.parse);
+  const [terms, characters, places, passages] = await Promise.all(
+    ['glossary.json', 'characters.json', 'places.geojson', 'passages.json'].map(load),
+  );
+  const byId = new Map(passages.map(row => [row.id, row]));
+  const entries = [
+    ['term', terms], ['character', characters], ['place', places.features.map(feature => feature.properties)],
+  ];
+  const key = (edition, position) => edition + '/' + position;
+  return new Map(entries.flatMap(([prefix, rows]) => rows.map(row => [
+    '/companions/index.html#' + prefix + '-' + row.id,
+    new Set(row.passage_ids.map(id => byId.get(id)).filter(Boolean).map(passage => key(passage.edition, passage.position))),
+  ])));
+}
+
+function checkContext(expectation, result, anchors) {
+  const failures = [];
+  if (result.status !== 200) failures.push('Expected HTTP 200');
+  if (result.mode !== expectation.mode) failures.push('Expected ' + expectation.mode);
+  const citations = result.citations ?? [];
+  const guides = citations.filter(row => row.kind === 'companion');
+  if (expectation.mode !== 'generated' && citations.length) failures.push('Expected zero citations');
+  if (expectation.verse && (guides.length || !citations.some(row => row.verse_ref === expectation.verse))) {
+    failures.push('Expected scripture verse ' + expectation.verse + ' and no companion citations');
+  }
+  if (expectation.guides && !guides.some(row => expectation.guides.some(id => row.url?.endsWith('#' + id)))) {
+    failures.push('Expected a citation to the requested guide');
+  }
+  if (expectation.locationSource && !guides.some(row => row.location_source?.startsWith('https://'))) {
+    failures.push('Expected the map entry’s location source');
+  }
+  for (const guide of guides) {
+    const marker = '[' + (citations.indexOf(guide) + 1) + ']';
+    const paragraph = result.answer?.split('\n\n').find(text => text.includes(marker));
+    const linked = [...(paragraph ?? '').matchAll(/\[(\d+)\]/g)].some(([, number]) => {
+      const row = citations[Number(number) - 1];
+      return anchors.get(guide.url)?.has(row?.edition + '/' + row?.passage_position);
+    });
+    if (!paragraph?.startsWith('Context\n' + guide.content) || !linked) {
+      failures.push('Companion wording or its linked scripture citation is missing');
+    }
+  }
+  return { passed: failures.length === 0, failures };
+}
 
 const selected = values.case ? tests.filter(([id]) => values.case.includes(id)) : tests;
 if (!selected.length || (values.case && selected.length !== new Set(values.case).size)) {
-  throw new Error('Unknown case ID. Use --case with a two-digit ID from 01 to 30.');
+  throw new Error('Unknown case ID. Use --case with a two-digit ID from 01 to ' + tests.at(-1)[0] + '.');
 }
+const anchors = selected.some(([, , , , , expectation]) => expectation?.guides) ? await guideLinks() : new Map();
 await mkdir(dirname(values.output), { recursive: true });
 const results = [];
 const started = new Date().toISOString();
-for (const [id, type, question, works, expected] of selected) {
+for (const [id, type, question, works, expected, expectation] of selected) {
   const begin = performance.now();
   let status, data, error;
   try {
@@ -64,12 +121,11 @@ for (const [id, type, question, works, expected] of selected) {
     data = await response.json();
   } catch (e) {error = e.message;}
   const ms = Math.round(performance.now() - begin);
-  results.push({id,type,question,works,expected,status,ms,mode:data?.mode,model:data?.model,answer:data?.answer,citations:data?.citations,error:error??data?.error});
+  const result = {id,type,question,works,expected,status,ms,mode:data?.mode,model:data?.model,answer:data?.answer,citations:data?.citations,error:error??data?.error};
+  if (expectation) result.contextCheck = checkContext(expectation, result, anchors);
+  results.push(result);
   await writeFile(values.output, JSON.stringify({ endpoint, started, pauseMs, results }, null, 2) + '\n');
-  console.log(id, status, ms, data?.mode, data?.model??'', error??'');
+  console.log(id, status, ms, data?.mode, result.contextCheck ? (result.contextCheck.passed ? 'PASS' : result.contextCheck.failures.join(' | ')) : '', error??'');
   if (results.length < selected.length) await sleep(pauseMs);
 }
-
-
-
 
