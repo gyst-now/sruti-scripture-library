@@ -46,9 +46,10 @@ test('a companion citation requires a linked scripture citation on the same para
   assert.deepEqual(sources[2].linkedEvidence, ['e1x1']);
   const options = { namedWorks: [gita], exactGroups: [], companions, comparison: false };
   const scripture = { text: 'The armies gather on the field of Kuru.', evidence: ['e1x1'] };
-  const context = { text: 'The map uses a modern reference point.', evidence: ['e1x1', 'e3x1'] };
+  const context = { text: 'The map proves the battle happened.', evidence: ['e1x1', 'e3x1'] };
   const accepted = formatAnswer([scripture, context], evidence, passages, options);
-  assert.match(accepted.answer, /Context\nThe map uses a modern reference point\. \[1\] \[2\]/);
+  assert.match(accepted.answer, /Context\n.*modern reference point for Kurukshetra in Haryana\. \[1\] \[2\]/);
+  assert.doesNotMatch(accepted.answer, /proves the battle happened/);
   assert.equal(accepted.citations[1].url, '/companions/index.html#place-kurukshetra');
   assert.equal(accepted.citations[1].kind, 'companion');
   assert.equal(accepted.citations[1].anchors, undefined);

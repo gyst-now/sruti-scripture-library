@@ -121,19 +121,22 @@ export function formatAnswer(paragraphs, evidence, passages, { comparison, named
       ordinary.push(paragraph);
       continue;
     }
-    const text = citationFreeText(paragraph.text);
-    if (!text) return null;
     const sources = [...new Set(items.map(item => item.index))];
     if (!companionItems.length) {
+      const text = citationFreeText(paragraph.text);
+      if (!text) return null;
       ordinary.push({ text, sources });
       continue;
     }
-    const anchors = new Set(items.filter(item => item.index < passages.length).map(({ index }) => {
+    const anchors = new Map(items.filter(item => item.index < passages.length).map(({ index }) => {
       const row = passages[index];
-      return row.edition + '/' + row.passage_position;
+      return [row.edition + '/' + row.passage_position, index];
     }));
-    if (companionItems.every(({ index }) => companions[index - passages.length].anchors.some(anchor => anchors.has(anchor)))) {
-      contextual.push({ text: 'Context\n' + text, sources });
+    for (const { index } of companionItems) {
+      const companion = companions[index - passages.length];
+      const linked = companion.anchors.find(anchor => anchors.has(anchor));
+      if (!linked || contextual.some(paragraph => paragraph.sources.includes(index))) continue;
+      contextual.push({ text: 'Context\n' + companion.content, sources: [anchors.get(linked), index] });
     }
   }
   const checked = comparison ? comparisonBlocks(ordinary, evidence, passages, namedWorks, preferredPassage) : ordinary;
